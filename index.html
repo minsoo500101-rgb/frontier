@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FRONTIER">
+<title>FRONTIER · 문명 척도</title>
+<style>
+:root{--bg:#08090b;--bg2:#0e1013;--ink:#ece8df;--mute:#8d897f;--faint:#56534d;--line:rgba(236,232,223,.13);
+ --sun:#ffb23e;--ice:#8fd3ff;--bad:#ff6b5a;--ok:#9be28a;
+ --disp:Bahnschrift,'DIN Alternate','Segoe UI','Malgun Gothic',sans-serif;
+ --body:'Segoe UI','Malgun Gothic',system-ui,sans-serif;--mono:'Cascadia Mono',Consolas,monospace}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:15px/1.7 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--mute);text-transform:uppercase}
+.sun{color:var(--sun)}.ice{color:var(--ice)}.bad{color:var(--bad)}.ok{color:var(--ok)}.mute{color:var(--mute)}
+
+/* 상단 바 */
+#bar{position:sticky;top:0;z-index:20;background:rgba(8,9,11,.92);border-bottom:1px solid var(--line)}
+#bar .wrap{display:flex;align-items:center;gap:22px;height:48px}
+#bar b{font:600 15px var(--disp);letter-spacing:.22em}
+#bar nav{display:flex;gap:15px;margin-left:8px;overflow-x:auto;scrollbar-width:none}
+#bar nav a{font:12.5px var(--body);color:var(--mute);text-decoration:none;white-space:nowrap}
+#bar nav a:hover{color:var(--ink)}
+#bar .r{margin-left:auto;display:flex;gap:16px;align-items:center;white-space:nowrap}
+#bar .old{font:12.5px var(--body);text-decoration:none;border:1px solid var(--line);padding:4px 12px;border-radius:2px}
+#bar .old:hover{border-color:var(--sun);color:var(--sun)}
+
+/* 섹션 공통 */
+section{border-bottom:1px solid var(--line);padding:84px 0 92px;scroll-margin-top:48px}
+.sec{display:grid;grid-template-columns:120px 1fr;gap:0 28px}
+body{counter-reset:sec}.sec>.idx::before{counter-increment:sec;content:counter(sec,decimal-leading-zero)}
+.sec>.idx{font:300 44px/1 var(--disp);color:var(--faint);font-variant-numeric:tabular-nums}
+h2{font:600 30px/1.25 var(--disp);letter-spacing:-.01em;margin:6px 0 14px}
+.lede{max-width:680px;color:#c9c5bb}
+.note{font-size:12.5px;color:var(--mute);max-width:720px;margin-top:14px}
+
+/* 히어로 */
+#hero{padding:72px 0 40px}
+#hero .top{display:grid;grid-template-columns:auto 1fr;gap:20px 56px;align-items:end}
+#kbig{font:300 clamp(96px,17vw,216px)/.82 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#kbig small{font-size:.2em;letter-spacing:.1em;color:var(--mute);margin-left:.3em;font-weight:400}
+#hero p.big{font:400 21px/1.55 var(--body);max-width:520px;padding-bottom:10px}
+#ruler{display:block;width:100%;height:300px;margin-top:44px;cursor:ew-resize;outline:none;touch-action:pan-y}
+#ro{display:grid;grid-template-columns:auto auto 1fr;gap:6px 40px;align-items:baseline;border-top:1px solid var(--line);padding-top:16px;min-height:76px}
+#ro .w{font:400 30px var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}
+#ro .k{font:400 30px var(--disp);color:var(--ice);font-variant-numeric:tabular-nums;white-space:nowrap}
+#ro .d b{font-weight:600}
+#ro .d span{color:var(--mute);font-size:13.5px}
+
+/* 에너지 확보율 */
+.ratios{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:36px}
+.ratios>div{padding:22px 24px 6px 0;border-right:1px solid var(--line)}
+.ratios>div+div{padding-left:24px}.ratios>div:last-child{border-right:0}
+.ratios .n{font:300 46px/1.1 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ratios .n sup{font-size:.5em}
+.ratios p{font-size:13.5px;color:var(--mute);margin-top:6px}
+.sim{margin-top:52px;display:grid;grid-template-columns:1fr 1fr;gap:0 48px;align-items:start}
+.sim label{display:block}
+.sim .g{font:300 64px/1 var(--disp);font-variant-numeric:tabular-nums}
+.sim .out{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}
+.sim .out .y{font:300 40px/1.1 var(--disp);font-variant-numeric:tabular-nums}
+.sim .out p{font-size:13px;color:var(--mute)}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--mute)}
+input[type=range]::-moz-range-track{height:1px;background:var(--mute)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:19px;background:var(--sun);border:0;border-radius:0;margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:11px;height:19px;background:var(--sun);border:0;border-radius:0}
+input[type=range]:focus-visible{outline:1px solid var(--ice);outline-offset:3px}
+
+/* 페르미 */
+.fermi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:0 52px;margin-top:36px;align-items:start}
+#gal{width:100%;aspect-ratio:1.3;display:block}
+.drake .row{display:grid;grid-template-columns:44px 1fr 92px;gap:0 14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.drake .row i{font:italic 17px Georgia,serif;color:var(--sun)}
+.drake .row .lab{font-size:12.5px;color:var(--mute);line-height:1.3}
+.drake .row output{font:13px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.presets{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+button{font:12.5px var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);padding:5px 13px;border-radius:2px;cursor:pointer}
+button:hover{border-color:var(--ink)}button.on{border-color:var(--sun);color:var(--sun)}
+.nres{margin-top:22px}
+.nres .n{font:300 68px/1 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nres p{color:#c9c5bb;margin-top:8px;max-width:460px}
+
+/* 회사 */
+.cos{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:36px}
+.co{padding:26px 26px 8px 0;border-right:1px solid var(--line)}
+.co+.co{padding-left:26px}.co:last-child{border-right:0}
+.co h3{font:600 22px var(--disp);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:baseline}
+.co h3 span{font:11.5px var(--mono);color:var(--mute);letter-spacing:.06em}
+.co .term{color:var(--sun);font-size:13.5px;margin:4px 0 16px}
+.co .px{font:300 44px/1 var(--disp);font-variant-numeric:tabular-nums}
+.co .px small{font-size:15px;margin-left:8px}
+.co .sub{font:12px var(--mono);color:var(--mute);margin:6px 0 16px}
+.co ul{list-style:none;padding:0;font-size:13.5px}
+.co li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:10px}
+.co li em{font-style:normal;font:11.5px var(--mono);white-space:nowrap;align-self:start;padding-top:3px}
+
+/* 약속 원장 */
+#tl{position:relative;height:118px;margin:40px 0 8px}
+#tl .ax{position:absolute;left:0;right:0;top:60px;height:1px;background:var(--mute)}
+#tl .mo{position:absolute;top:66px;font:10.5px var(--mono);color:var(--faint);transform:translateX(-50%)}
+#tl .mo::before{content:'';position:absolute;left:50%;top:-9px;width:1px;height:6px;background:var(--faint)}
+#tl .now{position:absolute;top:8px;bottom:22px;width:1px;background:var(--ice)}
+#tl .now::after{content:'오늘';position:absolute;top:-6px;left:6px;font:10.5px var(--mono);color:var(--ice);white-space:nowrap}
+#tl .pt{position:absolute;top:60px;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border:1px solid var(--ink);background:var(--bg);transform:rotate(45deg);cursor:pointer;padding:0;border-radius:0}
+#tl .pt.done{background:var(--ok);border-color:var(--ok)}#tl .pt.late{background:var(--bad);border-color:var(--bad)}
+#tl .pt:hover,#tl .pt.hot{outline:1px solid var(--ink);outline-offset:4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font:11px var(--mono);letter-spacing:.06em;color:var(--mute);text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--mute);font-weight:400;text-transform:uppercase}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.m{font:12px var(--mono);white-space:nowrap;color:var(--mute)}
+tr.hot td{background:rgba(255,178,62,.07)}
+td .src{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.drate{display:flex;gap:40px;align-items:baseline;flex-wrap:wrap;margin-top:30px}
+.drate .n{font:300 68px/1 var(--disp);font-variant-numeric:tabular-nums}
+.news{margin-top:44px;columns:2;column-gap:44px;font-size:13.5px}
+.news a{display:block;text-decoration:none;padding:8px 0;border-top:1px solid var(--line);break-inside:avoid;color:#c9c5bb}
+.news a:hover{color:var(--sun)}
+
+.rrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.35fr) 178px;gap:0 26px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.rrow .nm{font-size:14px;line-height:1.45}.rrow .nm span{display:block;font-size:12px;color:var(--mute)}
+.rrow .nm em{font:11px var(--mono);font-style:normal;color:var(--mute);margin-right:8px}
+.rtrack{position:relative;height:30px}
+.rtrack::before{content:'';position:absolute;left:0;right:0;top:15px;height:1px;background:var(--faint)}
+.rtrack i{position:absolute;top:15px;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;transform:rotate(45deg);border:1px solid var(--ink);background:var(--bg)}
+.rtrack i.adj{background:var(--sun);border-color:var(--sun);transition:left .18s}
+.rtrack b{position:absolute;top:14px;height:3px;background:var(--sun);opacity:.45;transition:width .18s}
+.rtrack u{position:absolute;top:0;bottom:0;width:1px;background:var(--ice);opacity:.7}
+.rtrack s{position:absolute;top:8px;font:10.5px var(--mono);color:var(--faint);text-decoration:none;transform:translateX(-50%)}
+.rrow.ax{border-bottom:1px solid var(--mute);padding:4px 0}.rrow.ax .rtrack::before{display:none}
+.rrow .yr{font:12px var(--mono);color:var(--mute);text-align:right;white-space:nowrap}
+.rrow .yr strong{font:400 25px/1.15 var(--disp);color:var(--sun);display:block;font-variant-numeric:tabular-nums}
+.four{grid-template-columns:repeat(4,1fr)}
+#accC{display:block;width:100%;height:200px;margin-top:34px}
+.rule{margin-top:26px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:10px 40px;flex-wrap:wrap;font-size:14px}
+.rule b{font:400 22px var(--disp);margin-right:6px;font-variant-numeric:tabular-nums}
+#deck{padding:0;border-bottom:1px solid var(--line)}
+.deck{display:grid;gap:1px;background:var(--line);height:calc(100vh - 49px);min-height:640px;
+ grid-template-columns:minmax(0,1.05fr) minmax(0,1.5fr) minmax(0,1.05fr);grid-template-rows:1fr 1fr 1fr 1fr 1.4fr;
+ grid-template-areas:"mine k energy" "mine gal ledger" "price gal cos" "price gal pf" "life life life"}
+.pn{background:var(--bg);padding:13px 18px;overflow:hidden;position:relative;cursor:pointer;min-height:0;min-width:0;transition:background .15s}
+.pn:hover{background:#0d0f12}.pn:hover .lb{color:var(--sun)}
+.pn .lb{font:10.5px var(--mono);letter-spacing:.1em;color:var(--mute);text-transform:uppercase;margin-bottom:4px}
+.pn .bg{font:300 clamp(24px,4.7vh,48px)/1.08 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pn .bg small{font-size:.42em;color:var(--mute);margin-left:.25em}
+.pn .ln{font-size:12.5px;color:#c9c5bb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.55}
+.pn .ln b{font-weight:600;color:var(--ink)}
+.dkt{width:100%;font-size:12.5px;margin-top:2px}.dkt td{padding:clamp(1px,.5vh,6px) 8px clamp(1px,.5vh,6px) 0;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:baseline}
+.dkt tr:last-child td{border-bottom:0}.dkt td.p{font:400 clamp(14px,2.1vh,20px) var(--disp);color:var(--sun)}.dkt td.r{text-align:right;padding-right:0;font:11.5px var(--mono);color:var(--mute)}
+#dk_gal{position:absolute;inset:0;width:100%;height:100%}
+.pn.gal>div{position:relative;z-index:1;pointer-events:none}
+.kbar{position:relative;height:22px;margin-top:8px}.kbar::before{content:'';position:absolute;left:0;right:0;top:5px;height:1px;background:var(--faint)}
+.kbar i{position:absolute;left:0;top:3px;height:5px;background:var(--sun)}
+.kbar s{position:absolute;top:1px;width:1px;height:9px;background:var(--ink);text-decoration:none}
+.kbar s::after{content:attr(data-l);position:absolute;top:10px;left:50%;transform:translateX(-50%);font:9.5px var(--mono);color:var(--mute);white-space:nowrap}
+.life{position:absolute;inset:0;cursor:pointer}
+.life .trk{position:absolute;left:22px;right:230px;top:0;bottom:0}
+.life .axl{position:absolute;left:0;right:0;top:58%;height:1px;background:var(--mute)}
+.life .tk{position:absolute;top:58%;width:1px;height:5px;background:var(--mute)}
+.life .tk span{position:absolute;top:calc(42vh*0 + 100%);left:50%;transform:translateX(-50%);white-space:nowrap;font:10px var(--mono);color:var(--faint);margin-top:30px}
+.life .tk span b{color:var(--ice);font-weight:400}
+.life .ev{position:absolute;bottom:42%;border-left:1px solid var(--faint)}
+.life .ev::after{content:'';position:absolute;left:-4.5px;bottom:-4px;width:7px;height:7px;background:var(--bg);border:1px solid var(--ink);transform:rotate(45deg)}
+.life .ev span{position:absolute;top:-8px;left:7px;white-space:nowrap;font-size:11.5px;line-height:14px;color:#c9c5bb;background:var(--bg);padding:0 3px}
+.life .ev.fl span{left:auto;right:7px}
+.life .ev span b{color:var(--ice);font-weight:400;font-family:var(--mono);font-size:11px}
+.life .pv{position:absolute;top:58%;height:13px;border-left:1px solid var(--sun)}
+.life .pv span{position:absolute;top:11px;left:50%;transform:translateX(-50%);white-space:nowrap;font:400 13px var(--disp);color:var(--sun)}
+.life .far{position:absolute;right:18px;top:12px;bottom:10px;width:196px;border-left:1px solid var(--line);padding-left:16px}
+.life .far .ln{white-space:normal;margin-top:5px}.life .far .ln b{color:var(--ice);font-weight:400}
+#gal,#dk_gal{cursor:grab;touch-action:pan-y}#gal:active,#dk_gal:active{cursor:grabbing}
+.scl{margin-top:34px}.scl .r{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.6fr) 150px;gap:0 22px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.scl .r .nm{font-size:14px;line-height:1.4}.scl .r .nm span{display:block;font-size:12px;color:var(--mute)}
+.scl .r .b{height:3px;background:var(--faint);position:relative}.scl .r .b i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.scl .r.w .b i{background:var(--sun)}.scl .r.w .nm{color:var(--sun)}
+.scl .r .z{font:400 19px var(--disp);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.phil{columns:2;column-gap:48px;margin-top:40px}
+.phil details{break-inside:avoid;border-top:1px solid var(--line)}
+.phil details summary{color:var(--ink);font-size:15px;margin-top:0;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.phil details summary::after{content:'+';color:var(--mute);font-family:var(--mono)}.phil details[open] summary::after{content:'−'}
+.phil details[open] summary{color:var(--sun)}
+.phil p{font-size:13.5px;color:#c9c5bb;padding:0 0 10px}.phil p.o{color:var(--ice)}
+.lsl{display:grid;gap:18px}.lsl output{font:400 20px var(--disp);color:var(--sun);margin-left:8px}
+.see{list-style:none;padding:0;margin-top:16px;font-size:13.5px}
+.see li{display:grid;grid-template-columns:1fr auto;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.see li em{font:12px var(--mono);font-style:normal;white-space:nowrap}
+#sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
+#sheet[hidden]{display:none}
+#sheet .sh{background:var(--bg2);border-top:1px solid var(--sun);width:100%;max-width:520px;padding:22px 22px calc(26px + env(safe-area-inset-bottom))}
+#sheet h3{font:600 20px var(--disp);margin-bottom:4px}#sheet p{font-size:12.5px;color:var(--mute);margin-bottom:16px}
+#sheet label{display:block;font:11.5px var(--mono);color:var(--mute);letter-spacing:.06em;margin-top:14px}
+#sheet input{display:block;width:100%;background:transparent;border:0;border-bottom:1px solid var(--faint);color:var(--ink);font:400 24px var(--disp);padding:4px 0;outline:none;border-radius:0}
+#sheet input:focus{border-bottom-color:var(--sun)}#sheet button{margin-top:22px;width:100%;padding:12px;font-size:15px;border-color:var(--sun);color:var(--sun)}
+#tabs{display:none}
+.static #accC,.static #mine details,.static .accLb,.static .loc{display:none}
+#mine{padding:52px 0 60px}
+#pf{margin-top:34px;table-layout:fixed}#pf th:first-child,#pf td:first-child{width:150px}
+#pf td{padding:15px 18px 15px 0}#pf td b{font:400 22px/1.3 var(--disp);display:block;font-variant-numeric:tabular-nums}
+#pf td small{display:block;font-size:12.5px;color:var(--mute);margin-top:3px;line-height:1.5}
+#pf td:first-child{font:11.5px var(--mono);color:var(--mute);letter-spacing:.06em}
+#pf input{background:transparent;border:0;border-bottom:1px solid var(--faint);color:var(--ink);font:400 22px var(--disp);width:100%;max-width:240px;padding:1px 0 3px;outline:none;border-radius:0}
+#pf input:focus{border-bottom-color:var(--sun)}#pf input::placeholder{color:var(--faint);font-size:15px}
+#pf th.me{color:var(--sun)}
+#mine .n small{font-size:.4em;color:var(--mute);margin-left:.2em}
+.px2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 52px;margin-top:44px;align-items:start}
+.tgl{display:flex;gap:8px;margin:12px 0 20px;flex-wrap:wrap}
+#ptab td{font-variant-numeric:tabular-nums}#ptab td.big{font:400 21px var(--disp);color:var(--sun)}
+.info{list-style:none;padding:0;font-size:13.5px;margin-top:20px}
+.info li{display:grid;grid-template-columns:1fr auto;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.info li em{font:12px var(--mono);font-style:normal;color:var(--mute);white-space:nowrap}
+.info a{text-decoration:none}.info a:hover{color:var(--sun)}
+details summary{cursor:pointer;font-size:13px;color:var(--mute);margin-top:22px}details summary:hover{color:var(--ink)}
+.sum a{display:grid;grid-template-columns:210px 1fr;gap:0 24px;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.sum a span{font-size:13px;color:var(--mute)}.sum a b{font:400 22px/1.3 var(--disp);font-variant-numeric:tabular-nums}
+.sum a:hover b{color:var(--sun)}
+footer{padding:36px 0 70px;font-size:12.5px;color:var(--mute)}
+footer p{max-width:820px;margin-bottom:8px}
+
+@media(max-width:1240px){#stamp{display:none}}
+@media(max-width:900px){
+ body{padding-bottom:calc(54px + env(safe-area-inset-bottom))}
+ #tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(8,9,11,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ #tabs a{flex:1;text-align:center;font-size:12px;color:var(--mute);text-decoration:none;padding:15px 0 14px;border-top:2px solid transparent;margin-top:-1px}
+ #tabs a.on{color:var(--sun);border-top-color:var(--sun)}
+ .deck{height:auto;min-height:0;grid-template-columns:1fr 1fr;grid-template-rows:none;grid-template-areas:"mine k" "price price" "gal gal" "energy ledger" "cos pf" "life life"}
+ .pn.gal{height:240px}.pn.lifep{height:230px}.life .trk{right:14px;left:14px}.life .far{display:none}
+ .sec{grid-template-columns:1fr}.sec>.idx{font-size:26px;margin-bottom:6px}
+ #hero .top,.sim,.fermi{grid-template-columns:1fr}.fermi{gap:28px}
+ .ratios,.cos{grid-template-columns:1fr}
+ .ratios>div,.co{border-right:0;border-bottom:1px solid var(--line);padding:20px 0 14px}.ratios>div+div,.co+.co{padding-left:0}
+ #ro{grid-template-columns:1fr 1fr}#ro .d{grid-column:1/-1}
+ .news{columns:1}#bar nav,#stamp{display:none}.wrap{padding:0 16px}
+ section{padding:56px 0 60px}.sim .out{margin-top:26px}
+ td.hidem,th.hidem{display:none}
+ #pf th:first-child,#pf td:first-child{width:74px}#pf td{padding-right:10px}#pf td b,#pf input{font-size:17px}
+ .scl .r{grid-template-columns:1fr auto}.scl .r .b{display:none}.phil{columns:1}
+ .px2{grid-template-columns:1fr;gap:30px}.sum a{grid-template-columns:1fr}
+ .rrow{grid-template-columns:1fr;gap:6px}.rrow .yr{text-align:left}.rrow.ax{display:none}.four{grid-template-columns:1fr 1fr}
+ .four>div:nth-child(3){padding-left:0}
+}
+</style></head><body>
+
+<div id="bar"><div class="wrap">
+ <b>FRONTIER</b>
+ <nav><a href="#mine">주주 현황</a><a href="#scale">척도</a><a href="#energy">에너지 확보율</a><a href="#fermi">페르미 역설</a><a href="#cosmos">우주</a><a href="#cos">세 회사</a><a href="#pfs">일론과 나</a><a href="#long">수명</a><a href="#ledger">약속 원장</a><a href="#road">예상 연도</a><a href="#sum">요약</a></nav>
+ <div class="r"><span class="mono" id="stamp">데이터 불러오는 중</span><a class="old" href="/old">퀀트 대시보드 (기존)</a></div>
+</div></div>
+
+<section id="deck"><div class="deck">
+ <div class="pn" style="grid-area:mine" data-go="mine"><div class="lb">주주 현황 · SPCX</div><div id="dk_mine"></div></div>
+ <div class="pn" style="grid-area:price" data-go="mine"><div class="lb">예상 주가 · 낙관 시나리오</div><div id="dk_price"></div></div>
+ <div class="pn" style="grid-area:k" data-go="scale"><div class="lb">문명 척도</div><div id="dk_k"></div></div>
+ <div class="pn gal" style="grid-area:gal" data-go="fermi"><canvas id="dk_gal"></canvas><div><div class="lb">은하의 교신 가능 문명</div><div id="dk_n"></div></div></div>
+ <div class="pn" style="grid-area:energy" data-go="energy"><div class="lb">행성 문명 도달</div><div id="dk_e"></div></div>
+ <div class="pn" style="grid-area:ledger" data-go="ledger"><div class="lb">약속 원장</div><div id="dk_l"></div></div>
+ <div class="pn" style="grid-area:cos" data-go="cos"><div class="lb">세 회사</div><div id="dk_c"></div></div>
+ <div class="pn" style="grid-area:pf" data-go="pfs"><div class="lb">일론과 나</div><div id="dk_p"></div></div>
+ <div class="pn lifep" style="grid-area:life" data-go="road"><div class="life" id="dk_life"></div></div>
+</div></section>
+
+<section id="mine"><div class="wrap">
+ <div class="mono">스페이스X 주주 현황 · SPCX · <span id="mineSince"></span></div>
+ <div class="ratios four" id="mineStats" style="margin-top:18px"></div>
+ <div class="px2">
+  <div>
+   <div class="mono">예상 주가 · 낙관 시나리오</div>
+   <div class="tgl" id="tgl"></div>
+   <label>
+    <div class="mono">그 뒤 연 성장률 <span id="pgv" class="sun" style="font-size:14px">15</span>%</div>
+    <input type="range" id="pg" min="0" max="40" step="1" value="15" aria-label="연 성장률">
+   </label>
+   <table id="ptab" style="margin-top:14px"></table>
+   <p class="note" id="pnote"></p>
+  </div>
+  <div>
+   <div class="mono accLb">누적 보유 주식</div>
+   <canvas id="accC" aria-label="누적 보유 주식 수" style="margin-top:8px;height:170px"></canvas>
+   <ul class="info" id="mineInfo"></ul>
+   <details><summary>체결 원장 보기</summary><table id="mineLed" style="margin-top:12px"></table></details>
+  </div>
+ </div>
+</div></section>
+
+<section id="hero"><div class="wrap">
+ <div class="mono" id="scale" style="scroll-margin-top:70px">카르다쇼프 척도 · 인류의 현재 위치</div>
+ <div class="top" style="margin-top:18px">
+  <div id="kbig">0.729<small>K</small></div>
+  <p class="big">문명이 쓰는 에너지를 한 줄 자로 재면 인류는 아직 행성 하나도 다 쓰지 못한다. 1.0이 행성 문명, 2.0이 별 하나를 다 쓰는 문명이다.</p>
+ </div>
+ <canvas id="ruler" tabindex="0" aria-label="에너지 눈금자. 좌우 방향키로 이동"></canvas>
+ <div id="ro"><div class="w" id="roW"></div><div class="k" id="roK"></div><div class="d" id="roD"></div></div>
+ <p class="note">자 위에서 마우스를 움직이거나 끌어 보세요. 한 칸이 10배입니다. K = (log₁₀ 와트 − 6) ÷ 10, 칼 세이건이 1973년에 제안한 보간식.</p>
+</div></section>
+
+<section id="energy"><div class="wrap sec">
+ <div class="idx"></div>
+ <div>
+  <h2>에너지 확보율</h2>
+  <p class="lede">인류는 지금 평균 약 2경 와트(1.96 × 10¹³ W)를 쓴다. 손에 닿는 에너지와 비교하면 이 정도다.</p>
+  <div class="ratios">
+   <div><div class="n sun" id="r1"></div><p>지구에 닿는 태양광 가운데 인류가 쓰는 양</p></div>
+   <div><div class="n" id="r2"></div><p>행성 문명(Type I) 문턱까지 채운 비율</p></div>
+   <div><div class="n" id="r3"></div><p>태양이 내는 전체 출력 가운데 쓰는 양</p></div>
+  </div>
+  <div class="sim">
+   <label>
+    <div class="mono">에너지 사용 연 성장률</div>
+    <div class="g"><span id="gv">5.0</span><span style="font-size:.4em;color:var(--mute)"> % / 년</span></div>
+    <input type="range" id="g" min="0.3" max="6" step="0.1" value="5" aria-label="연 성장률">
+    <p class="note" style="margin-top:6px">기본값 5%는 1950~73년 고성장기의 속도로 잡은 낙관 가정이다. 최근 60년 평균은 약 2.4%였다. 값을 낮춰서 비교해 볼 수 있다.</p>
+   </label>
+   <div class="out">
+    <div><div class="mono">Type I 도달</div><div class="y sun" id="y1"></div><p id="y1p"></p></div>
+    <div><div class="mono">Type II 도달</div><div class="y" id="y2"></div><p id="y2p"></p></div>
+    <div style="grid-column:1/-1"><p id="simNote" style="color:#c9c5bb;font-size:14px"></p></div>
+   </div>
+  </div>
+  <p class="note">지구 안에서 10¹⁶ W를 쓰면 폐열만으로 지구가 받는 태양 에너지의 약 6%가 더해진다. 그래서 Type I 근처부터는 에너지를 지구 밖에서 모으고 쓰는 수밖에 없다.</p>
+ </div>
+</div></section>
+
+<section id="fermi"><div class="wrap sec">
+ <div class="idx"></div>
+ <div>
+  <h2>페르미 역설</h2>
+  <p class="lede">은하에는 별이 수천억 개 있고 나이는 100억 년이 넘는다. 값을 조금만 후하게 잡아도 문명이 많아야 하는데, 관측된 것은 0이다. 아래 값을 직접 바꿔 보세요.</p>
+  <div class="fermi">
+   <div>
+    <div class="presets" id="gmode"><button data-m="gal">우리 은하</button><button data-m="web">우주 거대 구조</button></div>
+    <canvas id="gal" aria-label="3차원 은하 지도. 끌어서 회전"></canvas>
+    <p class="note" id="galCap" style="margin-top:8px"></p>
+   </div>
+   <div class="drake">
+    <div class="presets" id="presets"></div>
+    <div id="drows"></div>
+    <div class="nres">
+     <div class="mono">지금 은하에 있는 교신 가능 문명 수 N</div>
+     <div class="n sun" id="nv"></div>
+     <p id="np"></p>
+    </div>
+   </div>
+  </div>
+  <p class="note">결과를 가장 크게 흔드는 값은 마지막 항 L, 문명이 살아남는 기간이다. 설명 하나가 '대여과기'다. 여과기가 우리 뒤에 있다면 인류는 드문 예외이고, 앞에 있다면 L이 짧다는 뜻이다. 머스크가 다행성화의 근거로 드는 것이 이 L이다. 이것은 그의 주장이고, 검증된 사실은 아니다.</p>
+ </div>
+</div></section>
+
+<section id="cosmos"><div class="wrap sec">
+ <div class="idx"></div>
+ <div>
+  <h2>우주의 크기와 철학</h2>
+  <p class="lede">우리 은하는 시작일 뿐이다. 은하들은 거미줄처럼 이어져 있고, 그 줄 가운데 가장 긴 것을 장성(Great Wall)이라고 부른다. 위 지도에서 '우주 거대 구조'를 누르면 입체로 볼 수 있다.</p>
+  <div class="scl" id="scl"></div>
+  <p class="note">우주가 큰 규모에서는 어디나 비슷하다는 우주론 원리에 따르면 약 12억 광년보다 큰 구조는 없어야 한다. 장성들은 그 예상보다 크다. 헤라클레스자리–북쪽왕관자리 장성은 감마선 폭발의 분포로 추정한 것이라 실제로 있는 구조인지 아직 논쟁 중이다.</p>
+  <div class="phil" id="phil"></div>
+  <p class="note">각 항목의 파란 글씨는 그 생각을 낙관적으로 읽는 방법이다. 철학적 가설이고, 검증된 사실이 아니다.</p>
+ </div>
+</div></section>
+
+<section id="cos"><div class="wrap sec">
+ <div class="idx"></div>
+ <div>
+  <h2>세 회사, 세 개의 항</h2>
+  <p class="lede">세 회사를 사업이 아니라 위 식의 어느 항을 건드리는지로 나눠 보면 이렇다. 숫자는 매일 오전 9시에 갱신된다.</p>
+  <div class="cos" id="cosBox"></div>
+  <p class="note">뉴럴링크는 비상장이라 시세와 공시가 없다. 뉴스와 이정표로만 추적하고, 수치는 2026-12-02 검색 기준이며 일부는 2차 출처다. 참가자 26명(2026년 6월) 보도는 1차 출처로 확인하지 못했다.</p>
+ </div>
+</div></section>
+
+<section id="pfs"><div class="wrap sec">
+ <div class="idx"></div>
+ <div>
+  <h2>일론과 나</h2>
+  <p class="lede">같은 회사의 주주 두 사람을 같은 항목으로 나란히 놓았다. 오른쪽 칸은 직접 적으면 이 브라우저에만 저장된다.</p>
+  <table id="pf">
+   <tr><th></th><th>ELON MUSK</th><th class="me">나</th></tr>
+   <tr><td>나이</td><td><b id="m_age">-</b><small id="m_age2"></small></td><td><input id="me_by" inputmode="numeric" placeholder="태어난 해 (예: 1990)"><small id="d_age"></small></td></tr>
+   <tr><td>국적</td><td><b id="m_nat">-</b><small id="m_nat2"></small></td><td><input id="me_nat" placeholder="국적"></td></tr>
+   <tr><td>키</td><td><b id="m_h">-</b><small id="m_h2"></small></td><td><input id="me_h" inputmode="numeric" placeholder="cm"><small id="d_h"></small></td></tr>
+   <tr><td>재산</td><td><b id="m_w">-</b><small id="m_w2"></small></td><td><input id="me_w" inputmode="numeric" placeholder="달러 (비우면 스페이스X 평가액)"><small id="d_w"></small></td></tr>
+   <tr><td>스페이스X 주식</td><td><b id="m_s">-</b><small id="m_s2"></small></td><td><b id="me_s" class="sun">-</b><small id="d_s"></small></td></tr>
+   <tr><td>정치적 위치</td><td><b id="m_p">-</b><small id="m_p2"></small></td><td><input id="me_pol" placeholder="적고 싶으면"></td></tr>
+  </table>
+  <p class="note" id="pfNote"></p>
+ </div>
+</div></section>
+
+<section id="long"><div class="wrap sec">
+ <div class="idx"></div>
+ <div>
+  <h2>수명 늘리기</h2>
+  <p class="lede">위의 미래를 직접 보려면 오래 살아야 한다. 지금 효과가 확인된 것과 아직 시험 중인 것을 나눠서 정리했다.</p>
+  <div class="sim" style="margin-top:36px">
+   <div class="lsl">
+    <label><div class="mono">기본 기대수명 <output id="lbv"></output></div><input type="range" id="lb" min="70" max="95" step="1" value="84" aria-label="기본 기대수명"></label>
+    <label><div class="mono">생활습관으로 더하는 햇수 <output id="lhv"></output></div><input type="range" id="lh" min="0" max="10" step="1" value="7" aria-label="생활습관 보너스"></label>
+    <label><div class="mono">의학이 해마다 늘려 주는 기대수명 <output id="lrv"></output></div><input type="range" id="lr" min="0" max="1.2" step="0.05" value="0.5" aria-label="연간 기대수명 증가"></label>
+    <p class="note" style="margin-top:0">기본값은 낙관 가정이다. 지난 세기 선진국의 기대수명은 해마다 약 0.2~0.25년씩 늘었다. 이 값이 1을 넘으면 남은 수명이 줄지 않는데, 이것을 수명 탈출 속도라고 부른다.</p>
+   </div>
+   <div>
+    <div class="mono">낙관 수명</div>
+    <div class="g sun" id="lv" style="margin-top:4px"></div>
+    <p id="lp" style="color:#c9c5bb;font-size:14px;margin-top:8px"></p>
+    <ul class="see" id="see"></ul>
+   </div>
+  </div>
+  <div class="cos" id="longT"></div>
+  <p class="note">습관의 효과는 관찰 연구에서 나온 수치라 인과가 증명된 것은 아니다. 약물은 사람의 노화를 늦춘다고 입증된 것이 아직 없다. 의료 조언이 아니며, 약이나 보충제는 의사와 상의해야 한다.</p>
+ </div>
+</div></section>
+
+<section id="ledger"><div class="wrap sec">
+ <div class="idx"></div>
+ <div>
+  <h2>약속 원장</h2>
+  <p class="lede">큰 그림은 약속이 지켜지는 속도로만 검증된다. 예정일은 처음 적은 날짜에서 바꾸지 않고, 밀리면 지연으로 센다.</p>
+  <div class="drate"><div><div class="mono">약속 지연율</div><div class="n" id="dr">-</div></div><p id="drp" class="mute" style="max-width:420px;font-size:13.5px"></p></div>
+  <div id="tl"></div>
+  <table id="mt"></table>
+  <div class="news" id="news"></div>
+ </div>
+</div></section>
+
+<section id="road"><div class="wrap sec">
+ <div class="idx"></div>
+ <div>
+  <h2>예상 진행 연도</h2>
+  <p class="lede">낙관적으로 보면 발표한 일정이 그대로 지켜진다. 그 연도가 기본값이다. 과거처럼 늦어지는 경우는 배수를 올려서 볼 수 있다.</p>
+  <div class="sim" style="margin-top:36px">
+   <label>
+    <div class="mono">지연 배수</div>
+    <div class="g"><span id="sfv">1.0</span><span style="font-size:.4em;color:var(--mute)"> 배</span></div>
+    <input type="range" id="sf" min="1" max="3.5" step="0.1" value="1" aria-label="지연 배수">
+    <p class="note" style="margin-top:6px">1.0이 발표한 그대로인 낙관 기준이다. 오른쪽 과거 다섯 건의 중앙값은 2.3배였다.</p>
+   </label>
+   <table id="rec"></table>
+  </div>
+  <div id="rd" style="margin-top:40px"></div>
+  <p class="note">계산식은 발표일 + (목표일 − 발표일) × 배수. 화성 임무는 약 26개월마다 열리는 발사 창에 맞춰 뒤로 민다. 과거 배수는 1.8배에서 3.4배까지 흩어져 있다.</p>
+ </div>
+</div></section>
+
+<section id="sum"><div class="wrap sec">
+ <div class="idx"></div>
+ <div>
+  <h2>요약</h2>
+  <p class="lede">이 페이지가 지금 보여 주는 값을 한곳에 모았다. 위에서 슬라이더를 바꾸면 여기도 같이 바뀐다.</p>
+  <div class="sum" id="sumBox" style="margin-top:30px"></div>
+  <p class="note">예상값은 모두 인류 발전을 낙관하는 가정에서 나온 것이다. 에너지는 고성장기 속도, 일정은 발표한 그대로, 주가는 가장 높은 목표가를 기준으로 삼았다.</p>
+ </div>
+</div></section>
+
+<footer><div class="wrap">
+ <p>관찰용 기록이고 투자 조언이 아닙니다. 주가·공시·이정표는 tools/musk_tracker.py가 수집한 값입니다.</p>
+ <p>기준값: 세계 1차 에너지 620 EJ(2023, Energy Institute) · 태양상수 1,361 W/m² · 태양 광도 3.83 × 10²⁶ W · 데이터센터 415 TWh(2024, IEA) · 스타쉽 분사 출력은 추력과 분사속도로 계산한 추정치.</p>
+ <p><a class="loc" href="/old">기존 퀀트 대시보드로 이동</a><span class="loc"> · </span>AI 수요 판정 <span id="aidv">-</span></p>
+</div></footer>
+
+<nav id="tabs"><a href="#deck">한눈에</a><a href="#scale">척도</a><a href="#fermi">우주</a><a href="#cos">회사</a><a href="#long">수명</a><a href="#road">예상</a><a href="#sum">요약</a></nav>
+<div id="sheet" hidden><div class="sh">
+ <h3>내 설정</h3><p>이 기기에만 저장되고 어디로도 보내지 않는다. 비워 둬도 된다.</p>
+ <label>태어난 해<input id="st_by" inputmode="numeric" placeholder="예: 1995"></label>
+ <label>스페이스X 보유 주식 수<input id="st_q" inputmode="decimal" placeholder="0"></label>
+ <label>평균 매수가 (달러)<input id="st_avg" inputmode="decimal" placeholder="0"></label>
+ <button id="st_ok">저장하고 닫기</button>
+</div></div>
+
+<script>window.FRONTIER_STATIC={"musk": {"run": "2026-12-02T06:59:54+00:00", "px": {"QQQ": {"r20": -1.63}, "SPCX": {"px": 137.5, "d1": -0.3, "r5": 3.11, "r20": 0.83, "from_high": -35.0, "high": 211.39, "rel20": 2.46}, "TSLA": {"px": 424.46, "d1": 2.59, "r5": 10.12, "r20": 5.11, "from_high": -13.4, "high": 489.88, "rel20": 6.74}}, "grok": {"free": {}, "grossing": {}, "chatgpt_free": 4}, "delay": {"due": 2, "late": 2, "rate": 100}, "filings": [{"co": "TSLA", "date": "2026-12-01", "form": "DEFA14A", "desc": "DEFA14A", "items": "", "url": "https://www.sec.gov/Archives/edgar/data/1318605/000110465926133427/tm267596d18_defa14a.htm"}, {"co": "TSLA", "date": "2026-11-23", "form": "DEFA14A", "desc": "DEFA14A", "items": "", "url": "https://www.sec.gov/Archives/edgar/data/1318605/000110465926131169/tm267596d17_defa14a.htm"}, {"co": "TSLA", "date": "2026-11-20", "form": "DEFA14A", "desc": "DEFA14A", "items": "", "url": "https://www.sec.gov/Archives/edgar/data/1318605/000110465926130698/tm267596d16_defa14a.htm"}, {"co": "TSLA", "date": "2026-11-19", "form": "DEFA14A", "desc": "DEFA14A", "items": "", "url": "https://www.sec.gov/Archives/edgar/data/1318605/000110465926130227/tm267596d15_defa14a.htm"}, {"co": "TSLA", "date": "2026-11-18", "form": "DEFA14A", "desc": "DEFA14A", "items": "", "url": "https://www.sec.gov/Archives/edgar/data/1318605/000110465926129807/tm267596d14_defa14a.htm"}], "news": [{"q": "Optimus robot Tesla", "t": "Using the Same Technique as Tesla FSD, 'Groktimus' Plays Diablo IV by Watching the Screen - Inven Global", "ts": 1796194639, "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOM0NFV2xNc1pwU0NRVnB0VWRJU29xLVVtNnBmMVUyWDFid3k2OEhxa1ZkVHJuTGlGSWltZmMyVzJpWF84X2hMOHFMZEdnNkJ3VmNndWFQQlNkUnItVmhTbm9rU2VUeHJOS2tJR2JRSEE4cjlLajFLZHk1cjVDT09lVjlOM000TVJfdEhGUV9nc01KMTlkU25Wbk1VMm9JVEN6Ny0zdVZyblRkUUtaaGVFZ2VnaGdpa1phZDViVEExbmIzeXd5RWwxaw?oc=5"}, {"q": "SpaceX", "t": "NROL-132 Mission - SpaceX", "ts": 1796191668, "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1YXzVCT25VSDZmYVY5ZXY4ZWw1cXZBeW9FbExxeWhJQ1pWVVJtcllPVXVibVJzaElyQVNJUS0tLURNQXVkZ0x0dUd0U2k5VDRT?oc=5"}, {"q": "Tesla SpaceX merger", "t": "Tesla SpaceX Merger: Black Cites 191x vs 32x P/E - shattered.io", "ts": 1796187939, "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOWlRFckxyQUI4VnhvSzFiaTUxNGctR0FIb2R4VXJHRzJMMzJQSWk2WXBCckRVRXIyaUNfbTFXLThSQU9RRE91bDM1R3d2WWo4NzVndWdQYnlGTGYwYlhnV19rZjNfWUtERkt1VU52WWVZRUFEcmxyV3VtTkJaRlZrMWZkNEJ3aFRVNm1R?oc=5"}, {"q": "Starship launch", "t": "Artemis III | Mission, Date, Crew, & Spacecraft - Britannica", "ts": 1796185701, "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE82STR2WmxkS1VYQUZ1SHlwRERRN09tVzZyZk1sT3luc1ZVcWNRYXdCelBrMlpoMVctb1FfZDRoZ1psZTVXaVpialNkWnByUGN0Q215UXZ4UQ?oc=5"}, {"q": "Tesla SpaceX merger", "t": "Tesla SpaceX Merger: Gary Black Says There’s Only One Deal That Makes Mathematical Sense - Benzinga", "ts": 1796185601, "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQOVo0YU9uSjctVndPMS1SNTlhZ0hwUHVtdUpQT3pYb29rRHBaemVuQ3d4WTNGX3FzSndPb2ZIVGxUM2VyRjZsRGVDajFFYUJRVks2blV2NExpVnRmc1BnaFM2Y3oyZWJDNFZrWjdVVGh5eTM2d3RzWVp0QXNsUTRhdmFvMHhZV2RyRnRKS1ktbWtBSkFIbkRfZkJGWFo1WmNoRHdVX0pvaDVGYkxscXVzYjN4SndOR2prbnRROWhJWFJETll6Z1E?oc=5"}, {"q": "Starlink", "t": "Washington Post, SpaceX and Pentagon Clash Over Unproven Report That Iran Used Starlink Against U.S. Forces - Latin Times", "ts": 1796183810, "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxORmtfbjk4VGxCU1QtclpidmJ2NlRaNC1sUldwNGFDMUFTVHBZRXRHTUQ3RDc0cnNtMUVyUDF6ZWxtRFljdzVuczEwNGtmbk9lb0s3TXVrel9MZFVYZzJLVzdVb3BOZGpxb3hUMHhqNnQ4RWotTjFhUWtfc0EtMzlnNEZZbjg?oc=5"}, {"q": "SpaceX", "t": "Tesla, SpaceX, and Rocket Lab Stock: Only 1 Is a Buy to Me - Nasdaq", "ts": 1796182380, "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPc1Rrc0J4U3pQY3ZoX1dGU1BTdklCYWQ1UGpZSUkxdUI0RjN3VDBqV3hmT2x5Rm9jbzlNQzlUd2JOcU0zbzg4akNDbHBFOEdzNkx1OTFBWlZUQk1TblZPQTBIaWhuVTJndUdqOFIxcUxrN2xTRldYMVlGc0RJZkg5U0hDZEFyUQ?oc=5"}, {"q": "SpaceX", "t": "What parents should know about Trump Accounts and Elon Musk's SpaceX stock pledge - WBFF", "ts": 1796179744, "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQSFhfXzhwR0VrM0FyS0N3WVpVUE5iMTBsZDJMT0tnZ1dGazE2NGI3cm02dHJuSld6bWp3Z0xLN2h0c2RhZlNPNjNpNXo2TTBYZWZpbTV2NVJWM1Qyd3A0dzd4aGRMLUlNUEJ6bS1OeV9SQnE3VTZGSDlQd1drbEpINng5NTd1LU83QXFnLUpFeWdQbnQ3WXpoQjNudUtTeWR3eTIyUkRpeVQxaUJOMUpsMG5YMXl1dVFLZ1EtX2NIQ1Y?oc=5"}, {"q": "Neuralink", "t": "🇺🇸 Neuralink is hiring a manufacturing lead in Austin to scale Telepathy and Blindsight beyond early patients! The role focuses on expanding production for more", "ts": 1796175600, "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBNTThZeEpkQXEzMTVPZ2VLUl9pZ3UtSW0wVEtqWm42bHN4T1JxaXU1ODJDVkdxdXhqQW8zM2w2VG1GZlRqQ1BteGJHMTl1ZU1EWGwtRVdydEtJTnJVM09EQjNTX3BJWnhvSk1WLQ?oc=5"}, {"q": "Neuralink", "t": "SpaceX, Neuralink Fund Manager Seeks To Halt Fla. Suit - Law360", "ts": 1796169832, "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPLUdqSDdSSHhfWHAxalpGSXBQaGdvU0FCUGdudkRicGNYOW1heFlTQ3B4WDVUazVGMmplT05wZHNLU3VRUkpPRVdTQnZSUTRaTWNsV2hpTlZwM3Z4bGNUVkk2Tl9mYWZCdlkxUGM5YzRPci1Nc0lFM2JqMUt6WWxVUmJSVGpFMksyaUxMcEE2b2xwWEg2a3B1UUNYYjEtc0hjWlVGV1pNdF9vem9DOU5xYnhR0gFWQVVfeXFMTW9NOWxjaHA1UGN5X1VqU0dEcEQtQjhlaEgydll3NUlvRlhQZEs3TU9WUFp0akRIV0xYelNvV01oRW10cXRDZ2Vza0RMY2VNUnhPSFpTbWc?oc=5"}, {"q": "Optimus robot Tesla", "t": "How Tesla's AI Hierarchy Connects Cars, Robotaxis, and Optimus - BASENOR - Tesla Accessories", "ts": 1796166934, "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNVEFySmNRUDdVd3lsN3RGc1JxNnB6RUJFdG9QWGEtQ3prRFp4V3VuSnhtaDBxeXF1ckZTQW1SdjF2NnhoVWNGS3B0S1A0NW5XTXkySll4bXd1cEtCLU9EdFlRWldPZGZOekxlRGs0SVU2V0pGOFIyQm9oUlBSVkdLRU5mWmVmUkVfaXIycEFFUUFRUkZtVm5Ubjln?oc=5"}, {"q": "Tesla Musk", "t": "Musk's push to acquire Starlink Mobile spectrum faces opposition from Ukrainian-Americans - CNBC", "ts": 1796166874, "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPRDhleDVjLVlOV3YzTy1Ca19KWFhsa2lBNlNia3M2aDFyLVBucXdlTXhzYWo0VzhzLURLazhzVkVyV2ZkR3Bkb3YzZEY5UHBLcVpvWTltYTNPZk9paWNxX3RnVWNXTnZlSFBzVVU1N0FDcF9RWmwyeFdSNTBVUE80ZHgtSnFTLUpaYXBmcmJUTFNyLVUxUlZ0UEp5Q3l6MHFuVHNwUTdOUlVxeWl60gGyAUFVX3lxTE1QZkl1QVpyeW5XTGtON1Z2cmNOdEtneXdjQ0xqTUxFendsQ3JvTFVnT1pzVTVjeGhyOWt5YkFScVZvOFRiSjQyTTFvdktQSl84Uk9abXZKWThxTVRhU3lHRGFQR1I2UjlnbWFSTmZOVVdOTWJIc0hGTGVyZEFiSDE1emktUHJEd2RJYTlYTjVtMUo0V2N2QXdHTWVtNzNLXzRvSVBZRmJYb1JBbDFXZVhlVHc?oc=5"}, {"q": "Starlink", "t": "Starlink - Chattanooga Times Free Press", "ts": 1796166060, "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE15Rkk0UDhUUmRNcXBFTXpZYndLWG8tcjB0TVkyOUtRMV9tbGJrY0dvemJLbmtpdmFZbTlwdEV0dlRtbE0wVXl2US1qOGZaMUMzVmVVeVRIS0h1RzdPb0Jwa2ZzaUtYZFN3?oc=5"}, {"q": "SpaceX", "t": "Elon Musk is giving kids SpaceX shares. How to get them - USA Today", "ts": 1796163360, "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPMWVzYi1WUDAzVC1BYzdVc2JjYUlDS1lHcTJFdDFTSzlPSUhZV3RHWHE2d3drUjM0OUw1M2dZQWtQdVFYNG9BZEo2Sll2ZXlHLUswT3p1bm1tNlMwSU5XNG1wbld5UDkxbmlxS1JoSkcwdVUzNkxuejRZQ2tmdmhlQk9WMjJtQThlSW9RV2lzNGpxc0VweVBscHlvWktxWTU4dDNEdEx3V0hRRlh0bWVOeGlTbkZQZG8?oc=5"}, {"q": "Starlink", "t": "Ukraine is finding workarounds for Starlink. Its NATO allies want their own - Defense One", "ts": 1796159683, "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQTDRkUEJBQkpaWFR2S1piM2l5bWI5bXA1dDFPUG82RUt1ZkExLXZtNDFKb1ZHYWx1VkhhN19tWTI3cG0zVWxQcXJhcl9FemQtS054RFVmbTdIMFI2RWhOOEZ4Y1B3cTZOWWZEazd2SnVYVWljeFR6MnlDT3J0RE5SQzhqT2ZkSXpmR2tXUjVZM0lKNDZVN3p3Vw?oc=5"}, {"q": "Tesla SpaceX merger", "t": "Tesla stock closes at a 5-month high, fueled by SpaceX merger talk - Yahoo Finance", "ts": 1796159448, "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNS25RVFdiQU00aTJKZ0V3azdKc05wWmZZZW5odnJTaHZIcm9TR2lWdmQzaVhpS1hIa3lzcjA3SERweXplMmNPSzlPaDJZUHdYaTJpdnpsQ1BzOVYzbUpvN2lVS2d0YWkxM3FRM0JYYmdzV2Y5XzQxeHppb3NtdFlvMWRpNjByOTNEbzRIeFFjSUc2azZtcWlEZ0s0WHBVbFBZalBmNzBOQkUyS2JXcjZuTFNzemQyMU5yVXJYcEpMdzd3SXdrMHdLRg?oc=5"}, {"q": "Starship launch", "t": "Texas homeowners who refused SpaceX buyout at triple market value still live in Musk’s rocket town - New York Post", "ts": 1796159220, "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPRWllOS02aU1tMFJyRFE0N0wwQzRleWh0Z3V1RmJ5WFB2YkZPTF92WTNfUXFfeXp0XzZWSnZvSVdtNndpRmluSHV5MWRLeDNYckZ5NlhBNzlPZG9XUHBUTHNORlVqRWZDeDlNekkzSkhRbmk3cGxiNWhWQnBfQ3dSc0U0bk1XWFNBN3VjZ196bklnSnB6MnlnZ0NKUEIwdWt2MlJyUEZrS1FQTW5OT2RnZ3NBdGRSUUJ2TUE?oc=5"}, {"q": "SpaceX", "t": "The heart of Starmind: NVIDIA announces new computing platform for SpaceX AI satellites - Space", "ts": 1796158800, "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNUVFZeF9ndHU5ZU54MTVEMzZqT1lZZzNuSHJPeUJEUDFQVk5vXzBUQ19kaEdzX1F4RkFHSVVvLVNER0JTS2R4b3B6X2Q0ZFk1SnBsQ3RVNHB4MlVVU3o5Q1ZybXBpUlFvNjJBOTFOYXRWOUJ4ZzN6LXZYU25SNktzMzhNZDc5bGRlMU5VU05lWHdyWWtyX0UtcEYwYXNhODZtV0tTbFBjdHJYS2dLZTgwUzVraW8wZ3B6UndnVnVnZGlTN0szd0ZMcUllSktQSGFhWTQ4?oc=5"}, {"q": "Neuralink", "t": "FDA lets Neuralink advance to pivotal trial of its brain implant - Mezha.net", "ts": 1796158415, "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNYzk5ZGRobHMzR1hhZ0l5VkliTko0MnFINGtaYnBLNms0aFRGMjAySFRXTXNObkg0TnFPV2RUQ2FYbGFNMzY4U05XSzhidHJTbzl1YlMzb1YtSElvdGx3RjJSelRTTi1MWWd5eUlIdEJnakE3cS1MaTZmcDN1TWtLYW94VQ?oc=5"}, {"q": "Neuralink", "t": "Elon Musk’s Neuralink Widens Its Lead in the Brain Implant Race - WIRED", "ts": 1796157720, "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQa2szSlczeEg3bDQwd2paNlhmU0dIblpObEI0X0oxRDFyemNaWi1LSmNOLXBsd3g2SDI4N3VpdFM4MVVXQVFqc2lheXoxV2Jpd2pTVFAzWGlCUG15bm5CaGtvN2lDdzFrUFNkaEozTkVxbTFWc0JWdzJzZU54M01vb01TUzRQQ3RWTmc?oc=5"}], "milestones": [{"co": "SPCX", "what": "AI 컴퓨팅 2.5~3GW 가동", "due": "2026-12-31", "status": "진행", "src": "3Q 콜(10-20)", "late_days": null}, {"co": "TSLA", "what": "AI 학습 컴퓨팅 400MW", "due": "2026-12-31", "status": "진행", "src": "3Q 콜(10-21)", "late_days": null}, {"co": "BOTH", "what": "스페이스X-테슬라 합병 — 특별위원회 조건 합의", "due": "-", "status": "미합의(보장 없음)", "src": "3Q 콜(10-20)", "late_days": null}, {"co": "BOTH", "what": "테라팹(오스틴) 장비 시운전", "due": "2027-06-30", "status": "예정", "src": "TSLA 3Q 콜", "late_days": null}, {"co": "TSLA", "what": "옵티머스에 AI5 칩 탑재", "due": "2027-04-30", "status": "예정", "src": "TSLA 3Q 콜 — 초기 램프 '완만·울퉁불퉁'", "late_days": null}, {"co": "SPCX", "what": "그록 봇 기업 고객 광범위 배포", "due": "2026-11-15", "status": "◐ 부분 달성", "src": "기업용 정식 출시 9-03·주간 사용자 40만(출시 1개월, 블룸버그)·파트너 네트워크 130곳+(10월). '광범위 배포' 완료 발표는 미확인(12-01 검색)", "late_days": 17}, {"co": "SPCX", "what": "스타쉽 상단부(쉽) 첫 궤도 회수 — Flight 15, Ship 42", "due": "2026-11-14", "done": "2026-11-14", "retro": true, "status": "✅ 달성", "src": "11-13 발사 → 22.5시간 궤도비행·스타링크 V3 26기 배치 → 11-14 15:20 CST 타워 회수. 부스터 회수는 안전 문제로 취소(멕시코만 입수)", "late_days": null}, {"co": "SPCX", "what": "부스터+쉽 같은 비행에서 모두 회수", "due": "2026-11-14", "status": "미달성", "src": "Flight 15에서 시도 예정이었으나 부스터 취소", "late_days": 18}, {"co": "SPCX", "what": "Flight 16 발사 — 첫 플로리다(LC-39A) 발사·스타링크 운용", "due": "2026-12-31", "status": "대기(공식일 미발표)", "src": "보도: 빠르면 12월~27년 초, B23·S43 예상. 팬사이트 추정 1월 중순. FAA 허가 미발표(12-01 검색)", "late_days": null}, {"co": "SPCX", "what": "회수한 쉽 재비행 (완전 재사용 입증)", "due": "-", "status": "예정(미발표)", "src": "-", "late_days": null}, {"co": "NRLK", "what": "Blindsight(시각 보철) 첫 인체 이식", "due": "-", "status": "발표 없음", "src": "10-28 기준 임상 등록·FDA 개시 승인 발표 없음. FDA 혁신기기 지정은 2024-09", "late_days": null}, {"co": "NRLK", "what": "핵심(pivotal) 임상 개시", "due": "-", "status": "미확인", "src": "11월 승인 보도가 있으나 1차 출처 미확인(12-02 검색)", "late_days": null}, {"co": "NRLK", "what": "Blindsight 출시 목표", "due": "2030-12-31", "status": "예정", "src": "투자자 문서(블룸버그 2025-07 보도)", "late_days": null}, {"co": "BOTH", "what": "다음 실적 발표", "due": "2027-01-27", "track": false, "status": "예정(추정)", "src": "-", "late_days": null}], "neuralink": {"asof": "2026-12-02", "facts": [{"k": "임상 참가자 (회사 발표, 2026년 1월)", "v": "21명", "note": "26명(2026-06) 보도는 1차 출처 미확인"}, {"k": "시각 보철 Blindsight 인체 이식", "v": "발표 없음"}, {"k": "Blindsight FDA 혁신기기 지정", "v": "2024년 9월", "ok": true}, {"k": "기업가치 (2025년 5월 시리즈 E 후)", "v": "$9.6B", "note": "조달 $656.5M. 장외 $42B 보도는 미확인"}]}, "targets": {"asof": "2026-12-02", "avg": 250, "n": 39, "high": 800, "high_by": "Raymond James", "low": 115, "others": "Morgan Stanley $300 · Deutsche Bank $255 · Citigroup $200", "mcap_t": 1.87, "shares_b": 13.6}, "profile": {"asof": "2026-12-02", "born": "1971-06-28", "birthplace": "남아프리카공화국 프리토리아", "nationality": "미국 · 캐나다 · 남아프리카공화국", "height_cm": 188, "height_note": "보도 기준, 공식 수치 아님", "worth_usd": 950000000000.0, "worth_txt": "약 0.9~1.0조 달러", "worth_note": "11월 말 추정. 출처별 $843B~$983B", "spcx_shares": 6400000000.0, "spcx_note": "8월 SEC 공시 64억 주. 지분율은 집계 방식에 따라 36~48%, 의결권 82% 이상", "politics": "공화당 최대 후원자", "politics_note": "2026 중간선거에 최소 4.45억 달러 지출, 공화당은 의회 다수당 상실(AP 11-05). 2025년 정부효율부(DOGE)를 이끌다 5월 사임, 7월 제3당 창당 언급. 10월 국가과학훈장 수훈"}, "roadmap": [{"co": "SPCX", "what": "무인 스타쉽 화성 도달", "said": "2025-05-29", "target": "2026-12-31", "mars": true, "status": "2026년 발사 창을 놓칠 가능성 높음. 달 우선 전환 보도(공식 취소 발표는 미확인)", "src": "머스크 2025-05 '확률 50대 50'"}, {"co": "SPCX", "what": "유인 화성 비행", "said": "2024-09-07", "target": "2029-01-01", "mars": true, "status": "무인 착륙 성공이 전제", "src": "머스크 2024-09 '무인 성공 시 4년 뒤'"}, {"co": "TSLA", "what": "옵티머스 AI5 칩 탑재", "said": "2026-10-21", "target": "2027-04-30", "status": "예정", "src": "3분기 콜"}, {"co": "BOTH", "what": "테라팹 장비 시운전", "said": "2026-10-21", "target": "2027-06-30", "status": "예정", "src": "3분기 콜"}, {"co": "TSLA", "what": "옵티머스 외부 고객 인도", "said": "2026-10-21", "target": "2027-12-15", "status": "프리몬트 초기 생산 시작. 손·내구성·AI가 걸림돌", "src": "3분기 콜 '내년 말쯤'"}, {"co": "TSLA", "what": "옵티머스 주 2만 대 생산", "said": "2026-10-21", "target": "2027-12-31", "status": "'최소 1년'. 2024년에는 2026년 대량 생산을 말했었다", "src": "3분기 콜"}, {"co": "NRLK", "what": "Blindsight 출시", "said": "2025-07-15", "target": "2030-12-31", "status": "인체 이식 발표 전", "src": "투자자 문서(블룸버그 2025-07 보도)"}], "slip": {"record": [{"what": "팰컨 헤비 첫 발사", "said": "2011-04", "target": "2013", "actual": "2018-02", "x": 3.4}, {"what": "테슬라 세미 인도", "said": "2017-11", "target": "2019", "actual": "2022-12", "x": 2.5}, {"what": "모델 3 주 5천 대", "said": "2017-07", "target": "2017-12", "actual": "2018-06", "x": 2.3}, {"what": "사이버트럭 인도", "said": "2019-11", "target": "2021 말", "actual": "2023-11", "x": 2.0}, {"what": "크루 드래건 유인 비행", "said": "2014-09", "target": "2017", "actual": "2020-05", "x": 1.8}], "median": 2.3, "mars_windows": [2029.05, 2031.2, 2033.35, 2035.5, 2037.65, 2039.8, 2041.95]}, "quarterly": [{"q": "2026Q3", "co": "SPCX", "date": "2026-10-20", "rev": "AI 매출 $7.56B(9배)", "profit": "AI 부문 +$431M 흑자전환", "capex": "$19.6B(84% AI), AI $16.4B 예상 하회", "note": "2026 AI 투자 $35~40B, 아폴로·핌코 $40B 칩 금융. 그록 유료 주간 80만(한 달 2배). 주가 6/16 고점 $211 대비 약 -30%"}, {"q": "2026Q3", "co": "TSLA", "date": "2026-10-21", "rev": "$28.05B(전년비 보합, 예상 부합)", "profit": "조정 EPS $0.48(예상 $0.45) · GAAP $0.22(전년 $0.39) · 영업익 -56%", "capex": "$4.73B(+110%)", "note": "인도 48.7만(-2.1%, 예상 상회) · 저장장치 13.7GWh(예상 15.9 하회) · FCF $1.53B(전년 $3.99B)"}], "grok_hist": [{"d": "2026-10-29", "free": 36}, {"d": "2026-10-30", "free": 36}, {"d": "2026-10-31", "free": 65}, {"d": "2026-11-01", "free": 66}, {"d": "2026-11-02", "free": 81}, {"d": "2026-11-03", "free": 71}, {"d": "2026-11-04", "free": 74}, {"d": "2026-11-05", "free": 67}, {"d": "2026-11-06", "free": 81}, {"d": "2026-11-07", "free": 93}, {"d": "2026-11-08", "free": 101}, {"d": "2026-11-09", "free": 101}, {"d": "2026-11-10", "free": 101}, {"d": "2026-11-11", "free": 101}, {"d": "2026-11-12", "free": 100}, {"d": "2026-11-14", "free": 101}, {"d": "2026-11-15", "free": 101}, {"d": "2026-11-16", "free": 101}, {"d": "2026-11-17", "free": 101}, {"d": "2026-11-18", "free": 101}, {"d": "2026-11-20", "free": 95}, {"d": "2026-11-21", "free": 101}, {"d": "2026-11-22", "free": 101}, {"d": "2026-11-23", "free": 101}, {"d": "2026-11-24", "free": 101}, {"d": "2026-11-25", "free": 101}, {"d": "2026-11-26", "free": 101}, {"d": "2026-11-27", "free": 101}, {"d": "2026-11-28", "free": 101}, {"d": "2026-11-29", "free": 101}, {"d": "2026-11-30", "free": 101}, {"d": "2026-12-01", "free": 101}, {"d": "2026-12-02", "free": 101}]}, "aid": {"verdict": "주의", "n_alarm": 2, "n_warn": 3, "run": "2026-12-02T06:59:53+00:00"}, "built": "2026-12-02T16:29+09:00"};</script>
+<script>
+const $=id=>document.getElementById(id);const SUM={};const STATIC=window.FRONTIER_STATIC||null,DEF_BY=0;let PRR=[],RADJ=[],T1Y=null,T2Y=null,LASTF={};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//.test(u||'')?u:'#';
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup=n=>String(n).split('').map(c=>c==='-'?'⁻':SUP[+c]).join('');
+const sci=(w,d=2)=>{const e=Math.floor(Math.log10(w));const m=w/10**e;return m.toFixed(d)+' × 10'+sup(e)};
+const unitW=w=>{const U=[[1e24,'YW'],[1e21,'ZW'],[1e18,'EW'],[1e15,'PW'],[1e12,'TW'],[1e9,'GW'],[1e6,'MW'],[1e3,'kW'],[1,'W']];
+ for(const[v,u]of U)if(w>=v){const x=w/v;return (x>=100?x.toFixed(0):x>=10?x.toFixed(1):x.toFixed(2))+' '+u}return w.toFixed(1)+' W'};
+const ko=n=>n>=1e12?(n/1e12).toFixed(1)+'조':n>=1e8?(n/1e8).toFixed(1)+'억':n>=1e4?(n/1e4).toFixed(1)+'만':n>=100?Math.round(n).toLocaleString('ko-KR'):n>=10?n.toFixed(0):n.toFixed(1);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const C={ink:css('--ink'),mute:css('--mute'),faint:css('--faint'),sun:css('--sun'),ice:css('--ice'),bg:css('--bg')};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=r.width*d;cv.height=r.height*d;const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,r.width,r.height]}
+
+/* ── 기준 물리량 ── */
+const HUMAN=620e18/3.156e7, EARTH_SUN=1361*Math.PI*6.371e6**2, SUN=3.828e26, T1=1e16, T2=1e26, T3=1e36;
+const K=w=>(Math.log10(w)-6)/10;
+const REF=[
+ {w:20,n:'인간의 뇌',d:'약 20 W. 뉴럴링크가 읽고 쓰려는 대상.',major:1},
+ {w:4e8,n:'테슬라 AI 학습 컴퓨팅',d:'400 MW. 2026년 말 목표(3분기 콜).'},
+ {w:3e9,n:'스페이스X AI 컴퓨팅',d:'2.5~3 GW. 2026년 말 목표(3분기 콜).',major:1},
+ {w:4.74e10,n:'전 세계 데이터센터',d:'2024년 사용량 415 TWh를 평균 전력으로 환산.'},
+ {w:1.2e11,n:'스타쉽 이륙 분사 출력',d:'추력 74 MN과 분사속도로 계산한 추정치. 몇 분만 지속된다.'},
+ {w:3.4e12,n:'전 세계 전력 생산',d:'연 약 30,000 TWh를 평균 전력으로 환산.'},
+ {w:HUMAN,n:'인류 전체',d:'2023년 1차 에너지 620 EJ를 평균 전력으로 환산.',major:1,now:1},
+ {w:T1,n:'TYPE I 행성 문명',d:'행성 하나 규모의 에너지를 쓰는 문명.',major:1,type:1},
+ {w:EARTH_SUN,n:'지구에 닿는 태양광',d:'태양상수 1,361 W/m² × 지구 단면적.'},
+ {w:T2,n:'TYPE II 항성 문명',d:'별 하나의 출력을 다 쓰는 문명.',major:1,type:1},
+ {w:SUN,n:'태양의 전체 출력',d:'3.83 × 10²⁶ W.'},
+ {w:T3,n:'TYPE III 은하 문명',d:'은하 하나의 출력을 다 쓰는 문명.',major:1,type:1}];
+
+/* ── 눈금자 ── */
+const rc=$('ruler');let rx,RW,RH,scrub=Math.log10(HUMAN);
+const LMIN=0,LMAX=37,PAD=18;
+const X=l=>PAD+(l-LMIN)/(LMAX-LMIN)*(RW-2*PAD), L=x=>Math.max(LMIN,Math.min(LMAX,LMIN+(x-PAD)/(RW-2*PAD)*(LMAX-LMIN)));
+function drawRuler(){
+ [rx,RW,RH]=fit(rc);const x=rx,base=RH-46,narrow=RW<780;
+ x.clearRect(0,0,RW,RH);x.lineWidth=1;
+ // 눈금
+ for(let l=LMIN;l<=LMAX;l++){const px=Math.round(X(l))+.5,big=l%5===0;
+  x.strokeStyle=big?C.mute:C.faint;x.beginPath();x.moveTo(px,base);x.lineTo(px,base+(big?13:6));x.stroke();
+  if(big&&!(narrow&&l%10)){x.fillStyle=C.mute;x.font='11px Consolas,monospace';x.textAlign='center';x.fillText('10'+sup(l),px,base+30)}}
+ x.strokeStyle=C.mute;x.beginPath();x.moveTo(PAD,base+.5);x.lineTo(RW-PAD,base+.5);x.stroke();
+ // 확보한 구간
+ x.fillStyle=C.sun;x.fillRect(PAD,base-2,X(Math.log10(HUMAN))-PAD,4);
+ // 기준점
+ const rows=[26,62,98,134,170,206];let i=0;
+ x.font='12.5px "Segoe UI","Malgun Gothic",sans-serif';
+ const vis=REF.filter(r=>!(narrow&&!r.major)).map(r=>({r,px:Math.round(X(Math.log10(r.w)))+.5,y:rows[i++%rows.length],col:r.now?C.sun:r.type?C.ink:C.mute}));
+ for(const m of vis){x.strokeStyle=m.col;x.globalAlpha=m.r.major?1:.5;x.beginPath();x.moveTo(m.px,base);x.lineTo(m.px,m.y+5);x.stroke()}
+ x.globalAlpha=1;
+ for(const m of vis){   // 이름표는 선 위에 배경색으로 덮어 그린다 (뒤 선이 글자를 가로지르지 않게)
+  x.font=(m.r.major?'600 ':'')+'12.5px "Segoe UI","Malgun Gothic",sans-serif';
+  const tw=x.measureText(m.r.n).width,right=m.px+12+tw<RW-4,tx=right?m.px+8:m.px-12-tw;
+  x.fillStyle=C.bg;x.fillRect(tx-2,m.y-3,tw+8,18);
+  x.fillStyle=m.col;x.fillRect(m.px-2.5,m.y+3,5,5);
+  x.textAlign='left';x.fillText(m.r.n,tx+2,m.y+10)}
+ // 스크러버
+ const sx=Math.round(X(scrub))+.5;x.strokeStyle=C.ice;x.beginPath();x.moveTo(sx,6);x.lineTo(sx,base+14);x.stroke();
+ x.fillStyle=C.ice;x.beginPath();x.moveTo(sx-5,base+14);x.lineTo(sx+5,base+14);x.lineTo(sx,base+7);x.fill();
+ readout()}
+function readout(){
+ const w=10**scrub;$('roW').textContent=sci(w)+' W';$('roK').textContent='K '+(K(w)>=0?'':'−')+Math.abs(K(w)).toFixed(3);
+ let near=null,nd=.22;for(const r of REF){const d=Math.abs(Math.log10(r.w)-scrub);if(d<nd){nd=d;near=r}}
+ const ratio=w/HUMAN;
+ const cmp=ratio>=1?'인류 사용량의 '+ko(ratio)+'배':'인류 사용량의 '+(ratio>=.01?(ratio*100).toFixed(1)+'%':'1 / '+ko(1/ratio));
+ $('roD').innerHTML=near?`<b>${esc(near.n)}</b> · ${unitW(near.w)}<br><span>${esc(near.d)}</span>`:`<b>${unitW(w)}</b><br><span>${cmp}</span>`}
+function scrubTo(clientX){const r=rc.getBoundingClientRect();let l=L(clientX-r.left);
+ for(const ref of REF){const lx=Math.log10(ref.w);if(Math.abs(X(lx)-X(l))<7){l=lx;break}}scrub=l;drawRuler()}
+rc.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)scrubTo(e.clientX)});
+rc.addEventListener('pointerdown',e=>{rc.setPointerCapture(e.pointerId);scrubTo(e.clientX)});
+rc.addEventListener('keydown',e=>{const s=e.shiftKey?1:.1;if(e.key==='ArrowRight'){scrub=Math.min(LMAX,scrub+s);drawRuler();e.preventDefault()}
+ if(e.key==='ArrowLeft'){scrub=Math.max(LMIN,scrub-s);drawRuler();e.preventDefault()}});
+
+/* ── 에너지 확보율 ── */
+const pct=v=>v>=.01?(v*100).toFixed(v>=.1?1:3).replace(/0+$/,'').replace(/\.$/,'')+'%':null;
+$('r1').textContent=(HUMAN/EARTH_SUN*100).toFixed(3)+'%';
+$('r2').textContent=(HUMAN/T1*100).toFixed(2)+'%';
+$('r3').innerHTML=(()=>{const v=HUMAN/SUN*100,e=Math.floor(Math.log10(v));return (v/10**e).toFixed(1)+' × 10<sup>'+e+'</sup> %'})();
+function sim(){const g=+$('g').value/100;$('gv').textContent=(g*100).toFixed(1);
+ const yr=t=>Math.log(t/HUMAN)/Math.log(1+g),a=yr(T1),b=yr(T2),now=new Date().getFullYear();
+ T1Y=now+a;T2Y=now+b;$('y1').textContent=Math.round(now+a)+'년';$('y1p').textContent=Math.round(a).toLocaleString('ko-KR')+'년 뒤 · 내 나이 '+ageAt(now+a).toLocaleString('ko-KR')+'세';
+ $('y2').textContent=Math.round(now+b).toLocaleString('ko-KR')+'년';$('y2p').textContent=Math.round(b).toLocaleString('ko-KR')+'년 뒤 · 내 나이 '+ageAt(now+b).toLocaleString('ko-KR')+'세';
+ const per=.1/(Math.log10(1+g)/10);
+ SUM.t1=[Math.round(now+a)+'년','내 나이 '+ageAt(now+a)+'세 · 연 '+(g*100).toFixed(1)+'% 성장 가정'];renderSum();
+ $('simNote').textContent='이 속도라면 K가 0.1 오르는 데 '+Math.round(per)+'년이 걸린다. 문자 기록의 역사가 약 5,000년이니, Type II까지는 그 '+(b/5000>=1?(b/5000).toFixed(1)+'배':Math.round(b/5000*100)+'%')+'에 해당하는 시간이다.';try{longe()}catch(e){}}
+$('g').addEventListener('input',sim);
+
+/* ── 페르미 · 드레이크 ── */
+const DR=[
+ {k:'R',sym:'R*',lab:'은하에서 해마다 태어나는 별',min:.5,max:5,step:.1,f:v=>v.toFixed(1)+' 개'},
+ {k:'fp',sym:'fp',lab:'행성을 가진 별의 비율',min:0,max:1,step:.01,f:v=>(v*100).toFixed(0)+'%'},
+ {k:'ne',sym:'ne',lab:'별 하나당 생명이 살 만한 행성',min:.01,max:5,step:.01,f:v=>v.toFixed(2)+' 개'},
+ {k:'fl',sym:'fl',lab:'그중 생명이 실제로 생기는 비율',log:1,min:-6,max:0,step:.01},
+ {k:'fi',sym:'fi',lab:'생명이 지능으로 이어지는 비율',log:1,min:-6,max:0,step:.01},
+ {k:'fc',sym:'fc',lab:'신호를 내보내는 기술을 갖는 비율',log:1,min:-4,max:0,step:.01},
+ {k:'L',sym:'L',lab:'그런 문명이 살아남는 기간',log:1,min:2,max:9,step:.01,f:v=>ko(v)+' 년'}];
+const PRE={'1961년 회의 중간값':{R:1,fp:.35,ne:3,fl:1,fi:1,fc:.15,L:1e4},'후하게':{R:3,fp:1,ne:.4,fl:1,fi:.1,fc:.2,L:1e6},'박하게':{R:1.5,fp:.9,ne:.1,fl:.01,fi:.001,fc:.1,L:1e3}};
+const fr=v=>v>=.01?(v*100).toFixed(v>=.1?0:1)+'%':'1 / '+ko(1/v);
+let dv={...PRE['후하게']},nLit=0,nScale=1;
+$('drows').innerHTML=DR.map(d=>`<label class="row"><i>${d.sym[0]}<sub>${d.sym.slice(1)}</sub></i><span><span class="lab">${d.lab}</span><input type="range" id="d_${d.k}" min="${d.min}" max="${d.max}" step="${d.step}"></span><output id="o_${d.k}"></output></label>`).join('');
+$('presets').innerHTML=Object.keys(PRE).map(k=>`<button data-p="${k}">${k}</button>`).join('');
+function setSliders(){for(const d of DR)$('d_'+d.k).value=d.log?Math.log10(dv[d.k]):dv[d.k]}
+function drake(){
+ for(const d of DR){const raw=+$('d_'+d.k).value;dv[d.k]=d.log?10**raw:raw;$('o_'+d.k).textContent=(d.f||fr)(dv[d.k])}
+ const N=dv.R*dv.fp*dv.ne*dv.fl*dv.fi*dv.fc*dv.L;
+ if(N>=1){$('nv').textContent=ko(N)+' 개';
+  const dist=5e4*Math.sqrt(Math.PI/N);
+  $('np').textContent='은하 원반에 고르게 퍼져 있다면 가장 가까운 이웃까지 평균 약 '+ko(dist)+' 광년. 그런데도 아무 신호가 없다는 것이 역설이다.';
+  nLit=Math.min(Math.round(N),LITMAX);nScale=N>LITMAX?N/LITMAX:1;
+  $('galCap').textContent=nScale>1?'밝은 점 하나가 문명 약 '+ko(nScale)+'개. 파란 고리가 우리.':'밝은 점 하나가 문명 하나. 파란 고리가 우리.'}
+ else{$('nv').textContent=N>=.01?N.toFixed(2)+' 개':'1 / '+ko(1/N);
+  $('np').textContent='기대값이 1보다 작다. 은하 약 '+ko(1/N)+'개에 문명 하나꼴이고, 이 은하에는 우리뿐일 가능성이 높다. 이 경우 역설은 사라진다.';
+  nLit=0;$('galCap').textContent='밝은 점이 없다. 파란 고리가 우리.'}
+ SUM.n=[$('nv').textContent,N>=1?'교신 가능한 문명':'이 은하에는 우리뿐'];renderSum();
+ document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',Object.entries(PRE[b.dataset.p]).every(([k,v])=>Math.abs(Math.log10(v||1e-9)-Math.log10(dv[k]||1e-9))<.03)));
+ GCAP=$('galCap').textContent;capSync();
+ if(reduce||!galOn)drawGal()}
+$('drows').addEventListener('input',drake);
+$('presets').addEventListener('click',e=>{const p=e.target.dataset.p;if(p){dv={...PRE[p]};setSliders();drake()}});
+
+/* 은하 · 우주 거대 구조 (3D) */
+let seed=7;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+const gauss=()=>(rnd()+rnd()+rnd()+rnd()-2)/2;
+const STARS=[];for(let i=0;i<4200;i++){let r,th,z;
+ if(rnd()<.14){r=Math.abs(gauss())*.14;th=rnd()*6.283;z=gauss()*.07}
+ else{const t=rnd();r=.1+.88*t**.85;th=Math.floor(rnd()*4)*1.5708+2.6*Math.log(1+5*r)+gauss()*(.34-.14*r);z=gauss()*.03*(1.25-r)}
+ STARS.push({x:r*Math.cos(th),y:r*Math.sin(th),z,a:.25+rnd()*.55,o:rnd()})}
+STARS.sort((a,b)=>a.o-b.o);   // 켜지는 순서를 고정
+const LITMAX=420;             // 밝은 점은 최대 이만큼만 — 화면이 꽉 차지 않게
+const WEB=[];(()=>{const nd=[];for(let i=0;i<46;i++)nd.push([rnd()*2.4-1.2,rnd()*2.4-1.2,rnd()*2.4-1.2]);
+ for(let i=0;i<900;i++)WEB.push({x:rnd()*2.6-1.3,y:rnd()*2.6-1.3,z:rnd()*2.6-1.3,a:.22+rnd()*.2});
+ nd.forEach((a,i)=>{for(let k=0;k<22;k++)WEB.push({x:a[0]+gauss()*.07,y:a[1]+gauss()*.07,z:a[2]+gauss()*.07,a:.5+rnd()*.4});
+  nd.map((b,j)=>[j,(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2]).filter(q=>q[0]!==i).sort((p,q)=>p[1]-q[1]).slice(0,2).forEach(([j])=>{const b=nd[j];
+   for(let k=0;k<34;k++){const t=rnd();WEB.push({x:a[0]+(b[0]-a[0])*t+gauss()*.03,y:a[1]+(b[1]-a[1])*t+gauss()*.03,z:a[2]+(b[2]-a[2])*t+gauss()*.03,a:.3+rnd()*.4})}})});
+ for(let k=0;k<520;k++){const t=rnd()*2-1;WEB.push({x:t*1.12,y:-.5+.16*Math.sin(t*2.2)+gauss()*.03,z:-.15+.3*t*t+gauss()*.08,a:.9,w:1})}
+ for(let k=0;k<150;k++){const t=rnd()*2-1;WEB.push({x:.25+t*.16,y:.5+gauss()*.022,z:.35+t*.06+gauss()*.03,a:.9,w:2})}})();
+const gc=$('gal');let gAng=0,galOn=false,galDragged=false,GCAP='';const VIEW={yaw:0,pitch:1.02,mode:'gal'};
+function drawGal(){paintGal(gc,VIEW.mode);const d=$('dk_gal');if(d&&d.offsetParent)paintGal(d,'gal')}
+function paintGal(cv,mode){const[x,W,H]=fit(cv);if(W<10)return;const cx=W/2,cy=H/2,R=Math.min(W*.5,H*.74),f=2.8;x.clearRect(0,0,W,H);
+ const ang=gAng+VIEW.yaw+(VIEW.gy||0),ca=Math.cos(ang),sa=Math.sin(ang);
+ if(mode==='web'){const t=VIEW.pitch-.8,ct=Math.cos(t),st=Math.sin(t),S=R*.72;
+  const P=(a,b,c)=>{const x1=a*ca+c*sa,z1=-a*sa+c*ca,y2=b*ct-z1*st,z2=b*st+z1*ct,k=f/(f+z2);return[cx+x1*S*k,cy+y2*S*k,k]};
+  for(const p of WEB){const[X,Y,k]=P(p.x,p.y,p.z);
+   if(p.w){x.fillStyle=p.w===1?C.sun:C.ice;x.globalAlpha=Math.min(1,.55*k);x.fillRect(X-1.1*k,Y-1.1*k,2.2*k,2.2*k)}
+   else{x.fillStyle=C.ink;x.globalAlpha=Math.min(1,p.a*.55*k*k);x.fillRect(X,Y,1.3*k,1.3*k)}}
+  x.globalAlpha=1;x.font='11.5px "Segoe UI","Malgun Gothic",sans-serif';
+  let q=P(0,-.5,-.15);x.fillStyle=C.sun;x.fillText('헤라클레스자리–북쪽왕관자리 장성 · 약 100억 광년',Math.max(8,Math.min(q[0]-140,W-290)),Math.max(14,q[1]-34));
+  q=P(.25,.5,.35);x.fillStyle=C.ice;x.fillText('슬론 장성 · 약 14억 광년',Math.min(q[0]+18,W-140),q[1]-14);
+  q=P(0,0,0);x.strokeStyle=C.ink;x.lineWidth=1;x.beginPath();x.arc(q[0],q[1],5,0,6.283);x.stroke();x.fillStyle=C.ink;x.fillText('우리 은하는 이 점보다 작다',q[0]-70,q[1]+20);return}
+ const cp=Math.cos(VIEW.pitch),sp=Math.sin(VIEW.pitch);
+ const P=(a,b,c)=>{const x1=a*ca-b*sa,y1=a*sa+b*ca,y2=y1*cp-c*sp,z2=y1*sp+c*cp,k=f/(f+z2);return[cx+x1*R*k,cy+y2*R*k,k]};
+ for(let i=0;i<STARS.length;i++){const st=STARS[i],[X,Y,k]=P(st.x,st.y,st.z);
+  if(i<nLit){x.fillStyle=C.sun;x.globalAlpha=.16;x.fillRect(X-3.5*k,Y-3.5*k,7*k,7*k);x.globalAlpha=1;x.fillRect(X-1.3*k,Y-1.3*k,2.6*k,2.6*k)}
+  else{x.fillStyle='#c4cfe2';x.globalAlpha=Math.min(1,st.a*k*k*.8);x.fillRect(X,Y,1.25*k,1.25*k)}}
+ x.globalAlpha=1;const u=P(.52*Math.cos(2.2),.52*Math.sin(2.2),0);
+ x.strokeStyle=C.ice;x.lineWidth=1.2;x.beginPath();x.arc(u[0],u[1],7,0,6.283);x.stroke();
+ x.fillStyle=C.ice;x.fillRect(u[0]-1,u[1]-1,2,2);x.font='11px Consolas,monospace';x.fillText('우리',u[0]+12,u[1]+4)}
+function galLoop(){if(!galOn)return;gAng+=.0009;drawGal();requestAnimationFrame(galLoop)}
+const galVis=new Set();if(!reduce){const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?galVis.add(e.target):galVis.delete(e.target));
+ if(galVis.size&&!galOn){galOn=true;galLoop()}else if(!galVis.size)galOn=false});io.observe(gc);io.observe($('dk_gal'))}
+function dragOn(cv){let d=null;
+ cv.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY];galDragged=false;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d[0],dy=e.clientY-d[1];if(Math.abs(dx)+Math.abs(dy)>3)galDragged=true;
+  VIEW.yaw+=dx*.008;VIEW.pitch=Math.max(.12,Math.min(1.5,VIEW.pitch+dy*.006));d=[e.clientX,e.clientY];if(reduce||!galOn)drawGal()});
+ const up=()=>{d=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+dragOn(gc);dragOn($('dk_gal'));
+function capSync(){document.querySelectorAll('#gmode button').forEach(b=>b.classList.toggle('on',b.dataset.m===VIEW.mode));
+ $('galCap').textContent=VIEW.mode==='web'?'모식도이고 실제 비율이 아니다. 주황색 띠가 헤라클레스자리–북쪽왕관자리 장성, 파란 띠가 슬론 장성. 끌어서 돌려 볼 수 있다.':GCAP+' 끌어서 돌려 볼 수 있다.'}
+$('gmode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){VIEW.mode=m;capSync();drawGal()}});
+
+/* ── 세 회사 · 약속 원장 (라이브) ── */
+const sg=v=>v==null?'-':(v>0?'+':'')+(+v).toFixed(1)+'%';
+const cl=v=>v>0?'ok':v<0?'bad':'mute';
+function coCard(name,tick,term,px,facts){
+ const p=px||{};
+ return `<div class="co"><h3>${name}<span>${tick}</span></h3><div class="term">${term}</div>`+
+  (px?`<div class="px">$${p.px!=null?(+p.px).toFixed(2):'-'}<small class="${cl(p.d1)}">${sg(p.d1)}</small></div>
+   <div class="sub">20일 ${sg(p.r20)} · 52주 고점 대비 ${sg(p.from_high)}</div>`
+   :`<div class="px" style="font-size:30px;line-height:1.47">비상장</div><div class="sub">최근 확인된 투자: 2025년 5월 시리즈 E</div>`)+
+  `<ul>${facts.map(f=>`<li><span>${f[0]}</span><em class="${f[2]||'mute'}">${f[1]}</em></li>`).join('')}</ul></div>`}
+function stat(m){return m.late_days>0?['+'+m.late_days+'일 지연','bad']:/달성/.test(m.status)&&!/부분/.test(m.status)?['달성','ok']:[esc(m.status).replace(/[✅◐]\s*/,''),'mute']}
+function render(F){LASTF=F;
+ const M=F.musk||{},px=M.px||{},ms=M.milestones||[],Q=M.quarterly||[];
+ const of=c=>ms.filter(m=>m.co===c&&m.track!==false).map(m=>{const s=stat(m);return[esc(m.what),s[0],s[1]]});
+ $('cosBox').innerHTML=
+  coCard('SPACEX','SPCX','L을 늘린다. 행성 하나에 묶인 문명을 둘로.',px.SPCX||{},of('SPCX').slice(0,6))+
+  coCard('TESLA','TSLA','에너지 확보율을 올린다. 저장, 태양광, 로봇.',px.TSLA||{},
+   of('TSLA').concat([['3분기 에너지 저장장치 설치','13.7 GWh'],['3분기 차량 인도','48.7만 대']]))+
+  coCard('NEURALINK','PRIVATE','뇌 20 W와 기계 사이의 대역폭을 넓힌다.',null,
+   ((M.neuralink||{}).facts||[]).map(f=>[esc(f.k),esc(f.v),f.ok?'ok':'mute']).concat(of('NRLK')));
+ // 지연율
+ const D=M.delay||{};
+ if(D.rate!=null){$('dr').textContent=D.rate+'%';$('dr').className='n '+(D.rate>=50?'bad':D.rate>0?'sun':'ok');
+  $('drp').textContent='기한이 지난 약속 '+D.due+'건 가운데 '+D.late+'건이 지연. 달성 뒤에 등록한 항목과 실적 발표일은 세지 않는다. 표본이 작아서 연말 기한 3건이 지나야 의미가 생긴다.'}
+ else $('drp').textContent='지연율은 매일 오전 9시 갱신 때 계산된다.';
+ // 타임라인
+ const dated=ms.filter(m=>/^\d{4}-/.test(m.due)),T=s=>new Date(s+'T00:00:00Z').getTime();
+ if(dated.length){const lo=Math.min(...dated.map(m=>T(m.due)),Date.now())-20*864e5,hi=Math.max(...dated.map(m=>T(m.due)))+20*864e5,P=t=>((t-lo)/(hi-lo)*100).toFixed(2)+'%';
+  let h='<div class="ax"></div>';const d=new Date(lo);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+1);
+  for(;d.getTime()<hi;d.setUTCMonth(d.getUTCMonth()+1))h+=`<span class="mo" style="left:${P(d.getTime())}">${String(d.getUTCFullYear()).slice(2)}.${String(d.getUTCMonth()+1).padStart(2,'0')}</span>`;
+  h+=`<div class="now" style="left:${P(Date.now())}"></div>`;
+  const seen={};ms.forEach((m,i)=>{if(!/^\d{4}-/.test(m.due))return;const key=Math.round((T(m.due)-lo)/(hi-lo)*45),n=seen[key]=(seen[key]||0)+1;
+   const c=m.late_days>0?'late':/달성/.test(m.status)&&!/부분/.test(m.status)?'done':'';
+   h+=`<button class="pt ${c}" data-i="${i}" style="left:${P(T(m.due))};top:${60-(n-1)*19}px" title="${esc(m.due+' · '+m.what)}" aria-label="${esc(m.what)}"></button>`});
+  $('tl').innerHTML=h}
+ $('mt').innerHTML='<tr><th>약속</th><th class="hidem">회사</th><th>예정일</th><th>상태</th></tr>'+ms.map((m,i)=>{const s=stat(m);
+  return `<tr data-i="${i}"><td>${esc(m.what)}<span class="src">${esc(m.src||'')}</span></td><td class="m hidem">${esc(m.co)}</td><td class="m">${esc(m.due)}</td><td class="m ${s[1]}">${s[0]}</td></tr>`}).join('');
+ $('news').innerHTML=(M.news||[]).slice(0,10).map(n=>`<a href="${esc(safeUrl(n.link))}" target="_blank" rel="noopener">${esc(n.t)}</a>`).join('');
+ $('stamp').textContent='갱신 '+String(M.run||'').slice(0,16).replace('T',' ')+' UTC';
+ ROAD=M.roadmap||[];SLIP=M.slip||{};renderRec();road();mine(F.asset||{},M);
+ if(D.rate!=null)SUM.delay=[D.rate+'%','기한 지난 약속 '+D.due+'건 중 '+D.late+'건 지연'];
+ const up=ms.filter(m=>/^\d{4}-/.test(m.due)&&m.track!==false&&m.due>=new Date().toISOString().slice(0,10)&&!/달성/.test(m.status)).sort((a,b)=>a.due<b.due?-1:1)[0];
+ if(up)SUM.next=[up.due,up.what];renderSum();
+ const A=F.aid||{};$('aidv').textContent=A.verdict?A.verdict+' (경보 '+A.n_alarm+' · 주의 '+A.n_warn+')':'-'}
+function hot(i,on){document.querySelectorAll('[data-i="'+i+'"]').forEach(e=>e.classList.toggle('hot',on))}
+for(const id of['tl','mt']){$(id).addEventListener('pointerover',e=>{const t=e.target.closest('[data-i]');if(t)hot(t.dataset.i,true)});
+ $(id).addEventListener('pointerout',e=>{const t=e.target.closest('[data-i]');if(t)hot(t.dataset.i,false)})}
+$('tl').addEventListener('click',e=>{const t=e.target.closest('.pt');if(t)document.querySelector('#mt tr[data-i="'+t.dataset.i+'"]').scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'})});
+async function load(){if(STATIC){render({musk:STATIC.musk,aid:STATIC.aid,asset:localAsset()});return}try{render(await(await fetch('/api/frontier')).json())}catch(e){$('stamp').textContent='데이터 연결 실패';$('cosBox').innerHTML='<p class="note">추적기 데이터를 불러오지 못했습니다.</p>'}}
+
+/* ── 예상 진행 연도 ── */
+let ROAD=[],SLIP={};
+const yf=s=>{const d=new Date(s+(s.length<8?'-15':'')+'T00:00:00Z');return d.getUTCFullYear()+(d.getUTCMonth()+(d.getUTCDate()-1)/31)/12};
+const half=y=>Math.floor(y)+'년 '+(y%1<.5?'상반기':'하반기');
+const R0=2026,R1=2042,rp=y=>(Math.max(R0,Math.min(R1,y))-R0)/(R1-R0)*100;
+function renderRec(){const r=SLIP.record||[];
+ $('rec').innerHTML='<tr><th>과거 약속</th><th>목표</th><th>실제</th><th>배수</th></tr>'+r.map(x=>`<tr><td>${esc(x.what)}</td><td class="m">${esc(x.target)}</td><td class="m">${esc(x.actual)}</td><td class="m sun">${(+x.x).toFixed(1)}배</td></tr>`).join('')}
+function road(){RADJ=[];const f=+$('sf').value;$('sfv').textContent=f.toFixed(1);
+ const now=yf(new Date().toISOString().slice(0,10)),W=SLIP.mars_windows||[];
+ let h='<div class="rrow ax"><div></div><div class="rtrack">';for(let y=R0;y<=R1;y+=2)h+=`<s style="left:${rp(y)}%">${y}</s>`;h+='</div><div class="yr">발표 목표 → 보정</div></div>';
+ for(const r of ROAD){const a=yf(r.said),t=yf(r.target);let adj=a+(t-a)*f,win='';
+  if(r.mars&&f>1.001){const w=W.find(w=>w>=adj-.01);if(w){adj=w;win=' · 발사 창'}}
+  RADJ.push({what:r.what,adj});
+  if(r.what==='유인 화성 비행')SUM.mars=[half(adj),'내 나이 '+ageAt(adj)+'세 · 지연 배수 '+f.toFixed(1)];
+  h+=`<div class="rrow"><div class="nm"><em>${esc(r.co)}</em>${esc(r.what)}<span>${esc(r.status||'')}</span></div>`+
+   `<div class="rtrack"><u style="left:${rp(now)}%"></u><b style="left:${rp(t)}%;width:${Math.max(0,rp(adj)-rp(t))}%"></b><i style="left:${rp(t)}%" title="발표 목표 ${half(t)}"></i><i class="adj" style="left:${rp(adj)}%" title="보정 ${half(adj)}"></i></div>`+
+   `<div class="yr"><strong>${adj>=R1?R1+'년 이후':half(adj)}</strong><span class="ice">내 나이 ${ageAt(adj)}세</span> · 발표 ${Math.floor(t)}년${win}</div></div>`}
+ renderSum();
+ $('rd').innerHTML=ROAD.length?h:'<p class="note">로드맵 데이터 없음</p>';try{longe()}catch(e){}}
+$('sf').addEventListener('input',road);
+
+/* ── 주주 현황 · 예상 주가 ── */
+const usd=(v,d=0)=>v==null?'-':(v<0?'-':'')+'$'+Math.abs(+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+let ASSET={},TG={},MUSK={},tgMode='high';
+function mine(A,M){ASSET=A;MUSK=M||{};TG=MUSK.targets||{};const s=A.spcx,R=A.rule||{},p=(MUSK.px||{}).SPCX||{};
+ $('mineSince').textContent=STATIC?'내 설정 기준 · 이 기기에만 저장':(R.start||'')+'부터 적립';
+ if(!s&&A.err){$('mineStats').innerHTML='<div><p>계좌 데이터를 읽지 못했습니다. 봇이 켜져 있는지 확인하세요.</p></div>';return}
+ const q=s?s.qty:0;
+ $('mineStats').innerHTML=
+  `<div><div class="n sun">${(+q).toLocaleString('ko-KR')}<small>주</small></div><p>보유 주식</p></div>`+
+  `<div><div class="n">${usd(s&&s.val)}</div><p>평가액 · 현재가 ${usd(s&&s.cur,2)}</p></div>`+
+  `<div><div class="n ${s?cl(s.pl):''}">${s?sg(s.pl_pct):'-'}</div><p>평단 ${usd(s&&s.avg,2)} 대비 ${s&&s.pl!=null?(s.pl>0?'+':'')+usd(s.pl):''}</p></div>`+
+  `<div><div class="n">${usd(R.invested)}</div><p>누적 투입 · 매수 ${R.buy_days||0}일</p></div>`;
+ const er=(MUSK.milestones||[]).find(m=>/실적/.test(m.what)),fl=(MUSK.filings||[]).filter(f=>f.co==='SPCX').slice(0,3);
+ $('mineInfo').innerHTML=
+  `<li><span>52주 고점 ${usd(p.high,2)} 대비</span><em>${sg(p.from_high)}</em></li>`+
+  `<li><span>20일 수익률 (나스닥100 대비 ${p.rel20!=null?(p.rel20>0?'+':'')+p.rel20+'%p':'-'})</span><em>${sg(p.r20)}</em></li>`+
+  (er?`<li><span>다음 실적 발표</span><em>${esc(er.due)} ${/추정/.test(er.status)?'(추정)':''}</em></li>`:'')+
+  fl.map(f=>`<li><a href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener">공시 ${esc(f.form)}${f.items?' · 항목 '+esc(f.items):''}</a><em>${esc(f.date)}</em></li>`).join('');
+ const L=(A.ledger||[]).slice().reverse();
+ $('mineLed').innerHTML='<tr><th>체결 (KST)</th><th>구분</th><th>수량</th><th>가격</th><th>누적</th></tr>'+(L.length?L.map(o=>`<tr><td class="m">${esc(o.at.replace('T',' '))}</td><td class="m ${o.side==='BUY'?'ok':'bad'}">${o.side==='BUY'?'매수':'매도'}</td><td class="m">${o.qty}</td><td class="m">${usd(o.px,2)}</td><td class="m">${o.cum}주</td></tr>`).join(''):'<tr><td colspan="5" class="mute">시작일 이후 체결 없음</td></tr>');
+ SUM.mine=[(+q).toLocaleString('ko-KR')+'주 · '+usd(s&&s.val),'평단 '+usd(s&&s.avg,2)+' · '+(s?sg(s.pl_pct):'')];
+ price();drawAcc();prof()}
+function price(){const g=+$('pg').value/100;$('pgv').textContent=(g*100).toFixed(0);
+ if(!TG.high){$('ptab').innerHTML='';return}
+ $('tgl').innerHTML=`<button data-m="high" class="${tgMode==='high'?'on':''}">최고 목표가 ${usd(TG.high)}</button><button data-m="avg" class="${tgMode==='avg'?'on':''}">평균 목표가 ${usd(TG.avg)}</button>`;
+ const base=tgMode==='high'?TG.high:TG.avg,q=(ASSET.spcx||{}).qty||0,cur=(ASSET.spcx||{}).cur||((MUSK.px||{}).SPCX||{}).px,y0=+String(TG.asof||'2026').slice(0,4)+1;
+ const rows=[[y0+'년 말 (12개월 목표가)',base]];for(const y of[2030,2035,2040])rows.push([y+'년',base*(1+g)**(y-y0)]);PRR=[y0,2030,2035,2040].map((y,i)=>[y,rows[i][1]]);
+ $('ptab').innerHTML='<tr><th>시점</th><th>예상 주가</th><th>내 보유 가치</th><th class="hidem">시가총액 환산</th></tr>'+rows.map(([l,v],i)=>
+  `<tr><td>${l}<small class="ice" style="margin-left:8px">${ageAt(PRR[i][0])}세</small></td><td class="big">${usd(v)}</td><td class="m">${usd(v*q)}${cur?' · '+(v/cur).toFixed(1)+'배':''}</td><td class="m hidem">$${(v*(TG.shares_b||0)/1000).toFixed(1)}T</td></tr>`).join('');
+ $('pnote').textContent=(tgMode==='high'?'기준은 애널리스트 가운데 가장 높은 목표가('+(TG.high_by||'')+')다. ':'기준은 애널리스트 '+(TG.n||'')+'곳의 평균 목표가다. ')+
+  '목표가 범위는 '+usd(TG.low)+'~'+usd(TG.high)+', 평균 '+usd(TG.avg)+'. 그 뒤는 위에서 고른 성장률로 늘린 값이다. 시가총액 환산은 주식 수가 지금(약 '+Math.round((TG.shares_b||0)*10)+'억 주)과 같다는 가정.';
+ SUM.px=[usd(rows[1][1])+' (2030년)','내 나이 '+ageAt(2030)+'세 · 보유 가치 '+usd(rows[1][1]*q)+' · 낙관 시나리오'];renderSum()}
+$('pg').addEventListener('input',price);
+$('tgl').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){tgMode=m;price()}});
+function drawAcc(){const cv=$('accC');if(!cv)return;const[x,W,H]=fit(cv),L=ASSET.ledger||[],R=ASSET.rule||{};x.clearRect(0,0,W,H);
+ const t0=new Date((R.start||'2026-12-02')+'T00:00:00+09:00').getTime(),t1=Math.max(Date.now(),t0+30*864e5);
+ const pts=L.map(o=>[new Date(o.at+':00+09:00').getTime(),o.cum]);const top=Math.max(10,...pts.map(p=>p[1]))*1.25;
+ const px=t=>40+(t-t0)/(t1-t0)*(W-96),py=v=>H-28-(v/top)*(H-48);
+ x.strokeStyle=C.mute;x.lineWidth=1;x.beginPath();x.moveTo(40,H-27.5);x.lineTo(W-16,H-27.5);x.stroke();
+ x.font='10.5px Consolas,monospace';x.fillStyle=C.faint;x.textAlign='center';
+ for(let i=0;i<=4;i++){const t=t0+(t1-t0)*i/4,d=new Date(t+9*36e5);x.fillText((d.getUTCMonth()+1)+'.'+String(d.getUTCDate()).padStart(2,'0'),px(t),H-10)}
+ x.textAlign='right';for(const v of[0,top/1.25]){x.fillText(Math.round(v)+'주',34,py(v)+4)}
+ if(!pts.length)return;
+ x.beginPath();x.moveTo(px(t0),py(0));let last=0;
+ for(const[t,v]of pts){x.lineTo(px(t),py(last));x.lineTo(px(t),py(v));last=v}x.lineTo(px(Date.now()),py(last));
+ x.strokeStyle=C.sun;x.lineWidth=2;x.stroke();
+ x.lineTo(px(Date.now()),py(0));x.closePath();x.fillStyle=C.sun;x.globalAlpha=.1;x.fill();x.globalAlpha=1;
+ x.fillRect(px(Date.now())-3,py(last)-3,6,6);x.textAlign='left';x.font='12.5px "Segoe UI","Malgun Gothic",sans-serif';x.fillText(last+'주',px(Date.now())+10,py(last)+4)}
+
+/* ── 일론과 나 ── */
+const MEF=['me_by','me_nat','me_h','me_w','me_pol'];let ME={};
+try{ME=JSON.parse(localStorage.getItem('frontier.me')||'{}')}catch(e){}
+if(!ME.me_by&&DEF_BY)ME.me_by=String(DEF_BY);
+MEF.forEach(k=>{$(k).value=ME[k]||'';$(k).addEventListener('input',()=>{ME[k]=$(k).value;try{localStorage.setItem('frontier.me',JSON.stringify(ME))}catch(e){}prof();if(k==='me_by'){sim();road();price()}})});
+function prof(){const P=MUSK.profile;if(!P)return;const num=k=>parseFloat(String(ME[k]||'').replace(/[^0-9.]/g,''))||null;
+ const now=new Date(),b=new Date(P.born+'T00:00:00Z');let age=now.getUTCFullYear()-b.getUTCFullYear();if(now<new Date(Date.UTC(now.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate())))age--;
+ $('m_age').textContent=age+'세';$('m_age2').textContent=P.born.slice(0,4)+'년 '+(+P.born.slice(5,7))+'월생 · '+P.birthplace+' 출생';
+ const by=num('me_by');$('d_age').textContent=by&&by>1900&&by<=now.getUTCFullYear()?'올해 '+(now.getUTCFullYear()-by)+'세 · 일론보다 '+Math.abs(by-+P.born.slice(0,4))+'살 '+(by>+P.born.slice(0,4)?'젊다':by<+P.born.slice(0,4)?'많다':'같다'):'';
+ $('m_nat').textContent=P.nationality;$('m_h').textContent='약 '+P.height_cm+' cm';$('m_h2').textContent=P.height_note;
+ const h=num('me_h');$('d_h').textContent=h?(h===P.height_cm?'같다':Math.abs(h-P.height_cm)+' cm '+(h>P.height_cm?'더 크다':'차이')):'';
+ $('m_w').textContent=P.worth_txt;$('m_w2').textContent=P.worth_note;
+ const sv=(ASSET.spcx||{}).val,w=num('me_w')||sv;
+ $('d_w').textContent=w?(num('me_w')?'':'스페이스X 평가액 '+usd(sv)+' 기준 · ')+'일론 재산은 이 값의 약 '+ko(P.worth_usd/w)+'배':'';
+ const q=(ASSET.spcx||{}).qty||0,tot=(TG.shares_b||0)*1e9;
+ $('m_s').textContent='약 '+ko(P.spcx_shares)+' 주';$('m_s2').textContent=P.spcx_note;
+ $('me_s').textContent=q.toLocaleString('ko-KR')+' 주';$('d_s').textContent=q&&tot?'전체 주식의 '+(q/tot*100).toFixed(8)+'% · 일론은 이것의 약 '+ko(P.spcx_shares/q)+'배':'';
+ $('m_p').textContent=P.politics;$('m_p2').textContent=P.politics_note;
+ $('pfNote').textContent='둘이 가진 것은 같은 주식이라, 주가가 오르면 오르는 비율은 똑같다. 일론 쪽 수치는 '+P.asof+' 검색 기준이고 재산과 지분율은 출처마다 다르다.'}
+
+/* ── 우주의 크기 · 철학 ── */
+const SCL=[['태양계','오르트 구름 바깥까지',3],['우리 은하','별 수천억 개',1e5],['국부은하군','안드로메다를 포함한 이웃 은하 무리',1e7],['처녀자리 초은하단','',1.1e8],
+ ['라니아케아 초은하단','우리 은하가 속한 흐름. 2014년 정의',5.2e8],['슬론 장성','2003년 발견',1.38e9,1],['헤라클레스자리–북쪽왕관자리 장성','2013년 추정. 알려진 가장 큰 구조 후보',1e10,1],['관측 가능한 우주','지름',9.3e10]];
+$('scl').innerHTML=SCL.map(([n,d,ly,w])=>`<div class="r${w?' w':''}"><div class="nm">${n}<span>${d}</span></div><div class="b"><i style="width:${(Math.log10(ly)/11*100).toFixed(1)}%"></i></div><div class="z">${ko(ly)} 광년</div></div>`).join('');
+const PHIL=[
+ ['코페르니쿠스 원리','우리는 우주에서 특별한 자리에 있지 않다는 생각. 지구도 태양도 은하도 중심이 아니었다.','특별하지 않다면 생명과 지능도 흔할 수 있다.'],
+ ['인류 원리','우주의 상수들이 생명에 맞게 보이는 까닭은, 그렇지 않은 우주에서는 물어볼 사람이 없기 때문이라는 설명.','우리가 여기 있다는 사실이 이 우주가 살 만하다는 증거다.'],
+ ['희귀한 지구 가설','복잡한 생명에는 달, 판 구조, 목성 같은 조건이 겹쳐야 해서 지구 같은 곳이 극히 드물다는 주장.','드물수록 지금 있는 문명을 지키고 퍼뜨릴 이유가 커진다.'],
+ ['대여과기','생명에서 은하 문명까지 가는 길 어딘가에 거의 아무도 넘지 못하는 관문이 있다는 가설.','관문이 이미 우리 뒤에 있다면 앞길은 열려 있다.'],
+ ['동물원 가설','앞선 문명들이 있지만 일부러 우리와 접촉하지 않고 지켜본다는 설명.','우리가 충분히 자라면 인사를 받게 된다.'],
+ ['어두운 숲 가설','우주는 서로를 두려워해 모두 숨죽인 숲과 같다는 생각. 류츠신의 소설로 널리 알려졌다.','조용함이 곧 비어 있음은 아니다. 조심하면서 자라면 된다.'],
+ ['시뮬레이션 가설','충분히 발전한 문명이 조상 시뮬레이션을 많이 돌린다면 우리는 그 안에 있을 가능성이 높다는 보스트롬의 논증(2003). 머스크도 자주 인용한다.','시뮬레이션이든 아니든 안에서 할 일은 같다. 더 흥미로운 세계를 만드는 것.'],
+ ['종말 논법','내가 인류 전체 가운데 무작위 한 명이라면, 인류는 지금까지 산 만큼보다 훨씬 오래가지 못할 것이라는 확률 논증.','논증의 가정을 깨는 방법이 있다. 다른 행성으로 퍼져서 인구의 미래를 늘리는 것.'],
+ ['러시아 우주주의','표도로프와 치올콥스키. 지구는 인류의 요람이지만 요람에 영원히 머물 수는 없다고 봤다. 로켓 공식이 여기서 나왔다.','우주로 나가는 일을 기술이 아니라 인류의 과제로 본 첫 철학.'],
+ ['창백한 푸른 점','보이저 1호가 60억 km 밖에서 찍은 지구는 한 점이었다. 세이건은 그 점이 우리가 가진 전부라고 썼다.','작다는 것을 아는 종만이 그 점 밖으로 나갈 수 있다.'],
+ ['열죽음과 영원한 지성','우주는 결국 식는다. 다이슨은 그래도 지성이 생각의 속도를 늦추며 무한히 이어질 수 있는지 계산했다.','끝이 10의 100제곱 년 뒤라면, 지금은 우주의 첫 아침이다.'],
+ ['장기주의와 의식의 빛','앞으로 태어날 사람이 지금까지 태어난 사람보다 훨씬 많을 수 있으니 미래를 지키는 일이 중요하다는 윤리. 머스크는 이를 의식의 빛을 넓히는 일이라고 부른다.','이 페이지의 모든 숫자가 가리키는 방향.']];
+$('phil').innerHTML=PHIL.map(([t,d,o])=>`<details><summary>${t}</summary><p>${d}</p><p class="o">${o}</p></details>`).join('');
+
+/* ── 수명 ── */
+const LONGT=[['지금 효과가 확인된 것','관찰 연구에서 수명과 연결된 습관',[
+  ['담배를 피우지 않는다','가장 큰 차이'],['하루 운동','50분까지 효과 증가'],['잠을 충분히 잔다','7~8시간'],['식단의 질을 높인다','채소·통곡물·단백질'],
+  ['술을 줄인다',''],['앉아 있는 시간을 30분 줄인다','사망 -7%'],['혈압·혈당·체중을 잰다','해마다'],['사람들과 자주 만난다','']]],
+ ['사람에게 시험 중인 것','노화를 겨냥한 임상시험이 120건 넘게 진행 중',[
+  ['부분 리프로그래밍 (ER-100)','2026년 1월 첫 임상 승인'],['라파마이신 저용량','48주 안전성 확인'],['세놀리틱스 (늙은 세포 제거)','초기 시험'],
+  ['사람의 노화를 늦춘다고 입증된 약','아직 없음']]],
+ ['스물세 살에게 뜻하는 것','시간이 가장 큰 자산이다',[
+  ['습관 8가지를 지킨 40세의 기대수명 차이','남 +24년 · 여 +21년'],['병 없이 사는 기간의 차이','남 +7년 · 여 +10년'],['전략','치료법이 나올 때까지 건강하게 도착하기'],['이 페이지와의 연결','수명이 길수록 볼 수 있는 미래가 늘어난다']]]];
+$('longT').innerHTML=LONGT.map(([h,t,l])=>`<div class="co"><h3 style="font-size:18px;letter-spacing:0">${h}</h3><div class="term">${t}</div><ul>${l.map(([a,b])=>`<li><span>${a}</span><em class="mute">${b}</em></li>`).join('')}</ul></div>`).join('');
+function longe(){if(!$('lb'))return;const base=+$('lb').value,hab=+$('lh').value,r=+$('lr').value,nowY=new Date().getFullYear(),age=nowY-BY(),R0=Math.max(1,base+hab-age);
+ $('lbv').textContent=base+'세';$('lhv').textContent='+'+hab+'년';$('lrv').textContent=r.toFixed(2)+'년';
+ const esc2=r>=1,life=esc2?Infinity:age+R0/(1-r);
+ $('lv').textContent=esc2?'한계 없음':Math.round(life)+'세';
+ $('lp').textContent=esc2?'기대수명이 해마다 1년 넘게 늘면 남은 수명이 줄지 않는다. 수명 탈출 속도에 들어선 경우다.':(BY()+Math.round(life))+'년까지. 지금부터 '+Math.round(life-age)+'년이다.';
+ const mars=(RADJ.find(e=>e.what==='유인 화성 비행')||{}).adj;
+ const ev=[['유인 화성 비행',mars],['예상 주가 2040년',2040],['행성 문명 도달',T1Y],['항성 문명 도달',T2Y]].filter(e=>e[1]);
+ $('see').innerHTML=ev.map(([n,y])=>{const ok=BY()+life>=y,need=y-nowY<=R0?0:1-R0/(y-nowY);
+  return `<li><span>${n} <span class="mute">${Math.round(y)}년 · ${ageAt(y).toLocaleString('ko-KR')}세</span></span><em class="${ok?'ok':'mute'}">${ok?'볼 수 있다':'해마다 '+need.toFixed(2)+'년 이상 필요'}</em></li>`}).join('');
+ SUM.life=[esc2?'한계 없음':Math.round(life)+'세','습관 +'+hab+'년 · 의학 해마다 +'+r.toFixed(2)+'년 가정'];renderSum()}
+['lb','lh','lr'].forEach(k=>$(k).addEventListener('input',longe));
+
+/* ── 한눈에 보기 ── */
+function BY(){const v=parseInt(ME.me_by);return v>1900&&v<2100?v:(DEF_BY||2000)}
+function ageAt(y){return Math.floor(y)-BY()}
+const SHORT={'무인 스타쉽 화성 도달':'무인 화성','유인 화성 비행':'유인 화성','옵티머스 AI5 칩 탑재':'옵티머스 AI5','테라팹 장비 시운전':'테라팹','옵티머스 외부 고객 인도':'옵티머스 인도','옵티머스 주 2만 대 생산':'옵티머스 주 2만 대','Blindsight 출시':'Blindsight'};
+function deck(){if(!$('dk_mine'))return;const s=ASSET.spcx||{},M=MUSK||{},px=M.px||{},P=M.profile||{},nowY=new Date().getFullYear(),q=s.qty||0;
+ $('dk_mine').innerHTML=`<div class="bg sun">${q.toLocaleString('ko-KR')}<small>주</small></div>`+
+  `<div class="ln"><b>${usd(s.val)}</b> · <span class="${cl(s.pl)}">${sg(s.pl_pct)}</span></div>`+
+  `<div class="ln">평단 ${usd(s.avg,2)} · 현재 ${usd(s.cur,2)}</div><div class="ln">52주 고점 대비 ${sg((px.SPCX||{}).from_high)}</div>`;
+ $('dk_price').innerHTML=PRR.length?'<table class="dkt">'+PRR.map(([y,v])=>`<tr><td>${y}<span class="ice" style="margin-left:7px;font:11px var(--mono)">${ageAt(y)}세</span></td><td class="p">${usd(v)}</td><td class="r">${usd(v*q)}</td></tr>`).join('')+'</table>':'';
+ const k=K(HUMAN),kp=l=>(l-6)/30*100;
+ $('dk_k').innerHTML=`<div class="bg">K ${k.toFixed(3)}</div><div class="kbar"><i style="width:${kp(Math.log10(HUMAN))}%"></i><s style="left:${kp(16)}%" data-l="I 행성"></s><s style="left:${kp(26)}%" data-l="II 항성"></s><s style="left:${kp(36)}%" data-l="III 은하"></s></div>`;
+ $('dk_n').innerHTML=`<div class="bg sun">${esc((SUM.n||[''])[0])}</div>`;
+ $('dk_e').innerHTML=T1Y?`<div class="bg">${Math.round(T1Y)}<small>년</small></div><div class="ln">내 나이 <b class="ice">${ageAt(T1Y)}세</b> · 연 ${(+$('g').value).toFixed(1)}% 성장</div><div class="ln">지금은 지구 태양광의 ${(HUMAN/EARTH_SUN*100).toFixed(3)}%만 쓴다</div>`:'';
+ const D=M.delay||{},nx=SUM.next;
+ $('dk_l').innerHTML=`<div class="bg ${D.rate>=50?'bad':'ok'}">${D.rate!=null?D.rate+'%':'-'}<small>지연율</small></div>`+
+  (nx?`<div class="ln">다음 <b>D-${Math.max(0,Math.ceil((new Date(nx[0]+'T00:00:00Z')-Date.now())/864e5))}</b> · ${esc(nx[1])}</div>`:'');
+ const row=(n,p)=>`<tr><td>${n}</td><td class="p" style="color:var(--ink)">${p&&p.px!=null?'$'+(+p.px).toFixed(2):'-'}</td><td class="r ${cl(p&&p.d1)}">${sg(p&&p.d1)}</td></tr>`;
+ const nf=((M.neuralink||{}).facts||[])[0];
+ $('dk_c').innerHTML='<table class="dkt">'+row('SPACEX',px.SPCX)+row('TESLA',px.TSLA)+`<tr><td>NEURALINK</td><td class="p" style="color:var(--ink)">${nf?esc(nf.v):'-'}</td><td class="r">임상</td></tr></table>`;
+ if(P.born){const ea=nowY-+P.born.slice(0,4)-(new Date().toISOString().slice(5,10)<P.born.slice(5)?1:0),w=parseFloat(String(ME.me_w||'').replace(/[^0-9.]/g,''))||s.val;
+  $('dk_p').innerHTML=`<div class="bg">${ea}<small>세</small> <span class="mute" style="font-size:.5em">·</span> <span class="ice">${nowY-BY()}<small>세</small></span></div>`+
+   `<div class="ln">일론은 ${Math.abs(BY()-+P.born.slice(0,4))}살 위 · 재산 ${w?ko(P.worth_usd/w)+'배':'-'}</div>`}
+ // 내 생애 위의 미래
+ const L0=nowY,L1=nowY+20,lp=y=>(Math.sqrt(Math.max(0,(y-L0)/(L1-L0)))*100).toFixed(2);
+ let h='<div class="trk"><div class="axl"></div>';
+ for(let y=L0+2;y<=L1;y+=2)h+=`<div class="tk" style="left:${lp(y)}%">${y%4===2?`<span>${y} · <b>${ageAt(y)}세</b></span>`:''}</div>`;
+ const evs=RADJ.filter(e=>e.adj<=L1+.01).sort((a,b)=>a.adj-b.adj),far=RADJ.filter(e=>e.adj>L1+.01);
+ // 이름표 겹침 방지: 글자 폭을 재서, 같은 높이에 이미 놓인 이름표와 겹치지 않는 가장 낮은 단에 놓는다
+ const LE=$('dk_life'),TW=Math.max(200,LE.clientWidth-(innerWidth<=900?28:252)),TH=LE.clientHeight||170;
+ const mc=deck.mc||(deck.mc=document.createElement('canvas').getContext('2d'));mc.font='11.5px "Segoe UI","Malgun Gothic",sans-serif';
+ const maxLv=Math.max(2,Math.floor((TH*.58-20)/17)),occ=[];
+ evs.forEach(e=>{const x=Math.max(0,+lp(e.adj)),xp=x/100*TW,nm=SHORT[e.what]||e.what,w=mc.measureText(nm+' '+ageAt(e.adj)+'세').width+18;
+  const fl=xp+7+w>TW,a=fl?xp-7-w:xp+7,b=a+w;let lv=0;
+  for(;lv<maxLv;lv++){if(!(occ[lv]||[]).some(([c,d])=>a<d+8&&b>c-8))break}
+  if(lv>=maxLv)lv=maxLv-1;(occ[lv]=occ[lv]||[]).push([a,b]);
+  h+=`<div class="ev${fl?' fl':''}" style="left:${x}%;height:${12+lv*17}px"><span>${esc(nm)} <b>${ageAt(e.adj)}세</b></span></div>`});
+ PRR.forEach(([y,v])=>{if(y<=L1)h+=`<div class="pv" style="left:${lp(y+.9)}%"><span>${usd(v)}</span></div>`});
+ h+='</div><div class="far"><div class="lb">내 생애 위의 미래</div>'+
+  `<div class="ln">올해 <b>${nowY-BY()}세</b> · ${BY()}년생</div>`+(SUM.life?`<div class="ln">낙관 수명 <b>${esc(SUM.life[0])}</b></div>`:'')+
+  far.map(e=>`<div class="ln">${esc(SHORT[e.what]||e.what)} ${Math.floor(e.adj)}년 · <b>${ageAt(e.adj)}세</b></div>`).join('')+
+  (T1Y?`<div class="ln">행성 문명 ${Math.round(T1Y)}년 · <b>${ageAt(T1Y)}세</b></div>`:'')+
+  (T2Y?`<div class="ln">항성 문명 ${Math.round(T2Y).toLocaleString('ko-KR')}년 · <b>${ageAt(T2Y).toLocaleString('ko-KR')}세</b></div>`:'')+'</div>';
+ $('dk_life').innerHTML=h}
+document.querySelector('.deck').addEventListener('click',e=>{if(galDragged){galDragged=false;return}const p=e.target.closest('[data-go]');if(p)$(p.dataset.go).scrollIntoView({behavior:reduce?'auto':'smooth'})});
+
+/* ── 요약 ── */
+function renderSum(){try{deck()}catch(e){console.error(e)}const b=$('sumBox');if(!b)return;
+ const rows=[['주주 현황',SUM.mine,'#mine'],['예상 주가',SUM.px,'#mine'],['문명 척도',['K '+K(HUMAN).toFixed(3),'행성 문명(1.0)까지 '+(1-K(HUMAN)).toFixed(3)],'#scale'],
+  ['행성 문명 도달',SUM.t1,'#energy'],['은하의 문명 수',SUM.n,'#fermi'],['유인 화성 비행',SUM.mars,'#road'],['낙관 수명',SUM.life,'#long'],['다음 약속',SUM.next,'#ledger'],['약속 지연율',SUM.delay,'#ledger']];
+ b.innerHTML=rows.filter(r=>r[1]).map(([k,v,h])=>`<a href="${h}"><span>${k}</span><div><b>${esc(v[0])}</b> <span>${esc(v[1]||'')}</span></div></a>`).join('')}
+
+/* ── 폰 · 정적 배포 ── */
+const numv=v=>parseFloat(String(v||'').replace(/[^0-9.]/g,''))||null;
+function localAsset(){const q=numv(ME.me_q),cur=((STATIC.musk.px||{}).SPCX||{}).px,avg=numv(ME.me_avg)||cur;
+ if(!q||!cur)return{spcx:null,rule:{},ledger:[],history:[]};
+ return{spcx:{qty:q,avg,cur,val:q*cur,pl:(cur-avg)*q,pl_pct:(cur/avg-1)*100},rule:{invested:q*avg,buy_days:0},ledger:[],history:[]}}
+const SK=['by','q','avg'];
+function openSheet(){SK.forEach(k=>$('st_'+k).value=ME['me_'+k]||'');$('sheet').hidden=false}
+SK.forEach(k=>$('st_'+k).addEventListener('input',()=>{ME['me_'+k]=$('st_'+k).value;try{localStorage.setItem('frontier.me',JSON.stringify(ME))}catch(e){}
+ if(k==='by')$('me_by').value=ME.me_by}));
+function closeSheet(){$('sheet').hidden=true;if(STATIC)load();else prof();sim();road();price()}
+$('st_ok').addEventListener('click',closeSheet);$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+if(STATIC){document.body.classList.add('static');const b=document.querySelector('#bar .old');b.textContent='내 설정';b.href='#';b.addEventListener('click',e=>{e.preventDefault();openSheet()});
+ $('stamp').style.display='none';if(!ME.me_by)setTimeout(openSheet,600)}
+// 하단 탭: 지금 보고 있는 구간 표시
+(()=>{const T=[...document.querySelectorAll('#tabs a')],map=new Map(T.map(a=>[a.getAttribute('href').slice(1),a]));
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){T.forEach(a=>a.classList.remove('on'));map.get(e.target.id).classList.add('on')}}),{rootMargin:'-45% 0px -50% 0px'});
+ map.forEach((a,id)=>{const el=$(id);if(el)io.observe(el.closest('section')&&id!=='scale'?el.closest('section'):el)})})();
+// 폰을 기울이면 은하가 따라 움직인다 (iOS는 버튼을 눌러 허용해야 함)
+if('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches){const b=document.createElement('button');b.textContent='기울여서 보기';$('gmode').appendChild(b);let on=false;
+ const h=e=>{if(e.beta==null)return;VIEW.pitch=Math.max(.12,Math.min(1.5,.25+Math.max(0,Math.min(90,e.beta))/90*1.2));VIEW.gy=(e.gamma||0)/90*1.4;if(reduce||!galOn)drawGal()};
+ b.addEventListener('click',async()=>{if(on){removeEventListener('deviceorientation',h);VIEW.gy=0;on=false;b.classList.remove('on');return}
+  try{if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')return}catch(_){return}
+  addEventListener('deviceorientation',h);on=true;b.classList.add('on')})}
+
+/* ── 시작 ── */
+(function kCount(){const el=$('kbig').firstChild,t=K(HUMAN);if(reduce){el.textContent=t.toFixed(3);return}
+ const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/1400),e=1-(1-p)**4;el.textContent=(t*e).toFixed(3);if(p<1)requestAnimationFrame(f)})(t0)})();
+drawRuler();sim();setSliders();drake();drawGal();load();if(!STATIC)setInterval(load,300000);
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{drawRuler();drawGal();drawAcc();try{deck()}catch(e){}},120)});
+</script>
+</body></html>
